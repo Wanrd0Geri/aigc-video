@@ -19,7 +19,7 @@
    **修复后的复核（必须走，否则第 8 步的哈希核对必然失败）**：一次完整独立复核之后，作者按复核意见修复；修完**不是**自己写一份新记录，而是把改动点（diff，或改动涉及的整镜）交回**同一个复核者**，请它只核验修复点及其关联影响（相邻镜头、被改动牵连的依赖），不重做全量审查；复核者据此出具**绑定最终正文哈希**的新 independent.json（prompt_sha256 = 最终交付那一版的 checked_sha256，context 与第一次相同，saw_author_review 仍为 false）。Claude Code 用 `SendMessage` 续用同一个子代理（同一 Agent，上下文保留），Codex 在同一会话里继续。**作者不得自己改写复核记录的哈希或结论**——手改 independent.json 的 prompt_sha256 让它对上正文，等同伪造独立复核。若修复后复核者不可达，说明情况并按无法补齐的必要缺项处理，不放行成"已验收成稿"。
 
    **核验修复时的报告范围（收紧）**：只有两类问题写进 `unresolved`——**① 修复点没修好；② 修复引入了新的矛盾**。复核者这一轮新看到的其它意见（第一次复核没提、与本次修复无关的改进点）写进 `suggestions` 数组，每条 `{"point": "在哪一镜哪一句", "suggestion": "建议怎么改", "reason": "为什么"}`；`suggestions` **不进 unresolved、不阻断放行**，verify_delivery 不读它，作者按需采纳或说明不改。不要用"顺手又发现几条"把放行拖成第二次全量复核。
-8. **最终检查与导出**：运行 verify_delivery.py，带 `--output`、`--report`（写到 `~/.aigc-video-gate/`）和 `--response`。requirements 中的 `complex=true` 表示本次由“严格审/约定的技术验收”触发全套路径，不表示视觉复杂；保持这项映射，供脚本要求独立复核。检查对象必须是实际要交付的那一版；正文、需求、采用设计或父稿改过就重跑，本轮用户消息之前生成的报告不算本轮验收。
+8. **最终检查与导出**：运行 verify_delivery.py，带 `--output`、`--report`（写到 `~/.aigc-video-gate/`，文件名每次运行新取，照抄固定名会覆盖上一份报告，写法见本页「工作文件和接口」一节的命令示例）和 `--response`。requirements 中的 `complex=true` 表示本次由“严格审/约定的技术验收”触发全套路径，不表示视觉复杂；保持这项映射，供脚本要求独立复核。检查对象必须是实际要交付的那一版；正文、需求、采用设计或父稿改过就重跑，本轮用户消息之前生成的报告不算本轮验收。
 9. **交付导出的正文**：ready=true 后交付 `--response` 生成的成品。提示词正文与检查行原样取自 response 文件；表头、多镜新稿的素材用途与建议时长（seedance-format 第 8 节）、问题、例外和变更摘要留在代码块外。用户只要提示词时加 `--response-mode prompt-only`，内部检查不变。
 
 **交付约定**：成品一律用 ` ```text ` 代码块；引用旧稿用 ` ```quote `，概念草案用 ` ```draft `，工具输出用 ` ```json ` / ` ```bash ` / ` ```diff `。代码块**内**只放成品正文，逐字来自 response 文件；表头（锁定 / 待你定 / 升级 / 翻译）、例外说明、变更摘要、"待你定：第 3 镜要不要换成揭开门口的横移"这类问题写在代码块**外**，不受"原样粘贴"限制。裸文本贴出来的完整稿（三个以上段落标题）一样按提示词核对；局部镜头、操作命令交付时放 ` ```text ` 代码块，钩子只在代码块里识别它们。
@@ -121,7 +121,7 @@ kind 只能是 subagent（Claude Code 的 Agent 子代理）、new_session（Cod
 同一上下文里换个名字不算独立；主审读完作者的全部过程和结论、再另存一份“独立结论”也不算。身份声明不是身份证明，应保留对应工具/上下文记录；作者不能自己换名补一个假独立结果。
 
 ```sh
-python3 -X utf8 $HOME/Documents/Codex/aigc-video/scripts/verify_delivery.py --prompt prompt.txt --requirements requirements.json --review review.json --independent-review independent.json --report $HOME/.aigc-video-gate/2026-09-20T210500.json --output delivered.txt --response response.md
+python3 -X utf8 $HOME/Documents/Codex/aigc-video/scripts/verify_delivery.py --prompt prompt.txt --requirements requirements.json --review review.json --independent-review independent.json --report "$HOME/.aigc-video-gate/$(python3 -c 'import uuid;print(uuid.uuid4().hex)').json" --output delivered.txt --response response.md
 ```
 
 修订增加 `--baseline parent.txt`，局部镜头增加 `--partial`；全套路径增加 `--independent-review independent.json`。用户只要受影响镜头时再加 `--output-scope affected`：仍审查合成完整稿，只导出本次受影响的完整镜头；其 delivered_sha256 与完整 checked_sha256 分别保存。`--response` 只在 ready=true 且写出了 `--output` 时生成，内容是拼好的成品：一个 text 代码块装着正文，下面一行“交付校验通过（正文 xx｜需求 xx）”。提示词正文及生成回执原样取自 response 文件。允许在代码块外写必要表头、问题、例外和变更摘要；这些说明不得混入可复制提示词。用户只要提示词时省略外部说明，内部检查不变。

@@ -1,6 +1,6 @@
 ---
 name: aigc-video
-description: 即梦 Seedance 2.5 视频提示词导演。用于：写新提示词（文生、图生、多镜分镜、30 秒长视频）；改现有提示词；编辑、延长、无缝衔接、首尾帧、关键帧、宫格、白模等操作命令；给现有提示词做质检（自检，只查不改）；回传生成的视频或截图做诊断并整理待审观察；打斗与特效设计；问"这个效果叫什么、怎么写"。全中文输出；新稿默认一轮交付完整提示词，用户要先看分镜时才先给一张能改的镜头表。不用于：图片提示词和看图修图（aigc-image）、平台操作提交和积分（ai-studio）、用 Blender 搭白模（blender-stage）、拆分镜和导演方案（director-master）。
+description: 即梦 Seedance 2.5 视频提示词导演。用于：写新提示词（文生、图生、多镜分镜、30 秒长视频）；改现有提示词；编辑、延长、无缝衔接、首尾帧、关键帧、宫格、白模等操作命令；给现有提示词做质检（自检，只查不改）；回传生成的视频或截图做诊断并整理待审观察；打斗与特效设计；问"这个效果叫什么、怎么写"。全中文输出；新稿默认一轮交付完整提示词，用户要先看分镜时才先给一张能改的镜头表。不用于：图片提示词和看图修图，含改成片截图这张图本身（aigc-image）、平台操作提交和积分（ai-studio）、用 Blender 搭白模（blender-stage）、拆分镜和导演方案（director-master）。
 ---
 
 # aigc-video：Seedance 2.5 提示词导演
@@ -50,13 +50,13 @@ description: 即梦 Seedance 2.5 视频提示词导演。用于：写新提示�
 | 写新提示词（单镜、多镜） | principles.md → modes/ 选中卡 → lessons/index.md（按题材 grep 两三个分类，摄影与回读按必须遵守 5） → cases/ 索引 → seedance-format.md 与 writing-rules.md 正文（八条主规则、五道门、决策、建议、去处）的适用部分 → directing-upgrade.md、适用工艺卡、命中的 lexicon/ 表。模式卡、案例与附录读法见表下。检查命令读 commands.md〈新稿成文〉〈参数取舍〉。 | 表头 + 完整提示词 + 检查行，一轮交付，不等确认 |
 | 用户要先看分镜、先看镜头表、先定结构再写（多镜新稿） | 第一阶段读上一行的范围，但 commands.md 留到成文后再读，seedance-format.md 先只读 §2、§8（涉及起点、风格或时间预算补 §3、§4），writing-rules.md 先读成文主规则、五道门的设计约束与适用决策、建议、去处；这一阶段不运行正文检查。用户确认后补齐上一行其余适用部分再成文。 | 表头 + 八列镜头表，只问要改哪一行；确认后按上一行交付 |
 | 改现有提示词 | lessons 先按分类 grep index.md，按编号回读主库条件见必须遵守5 → [revise-rules.md](references/review/revise-rules.md) → 本次改动涉及的工艺卡；涉及整拍重写、装饰层处理，或裁定成文主规则相关提醒时，读 [writing-rules.md](references/writing-rules.md) 的「成文主规则」一节；检查命令模板见 references/commands.md〈改现有提示词〉，参数取舍见 references/commands.md〈参数取舍〉 | 整份重编版（单独一个代码块，未改镜头逐字同父稿）+ 块外修改标记 + 检查行；不为表头全文加载新稿格式或严格审文件 |
-| 操作命令 | [seedance-operations.md](references/seedance-operations.md) 第 0.5 节与对应节 → lessons/index.md 的 `操作命令/` 及题材分类，按编号回读主库条件见必须遵守5；检查命令模板见 references/commands.md〈操作命令（延长 / 编辑 / 衔接）〉；编辑或衔接把任务值换成对应一个值，衔接与其它适用参数按 references/commands.md〈参数取舍〉 | 四段完整操作命令；旧稿修订按父稿外壳 |
+| 操作命令（30 到 180 秒的超长生成不算：按“写新提示词”那一行写结构式，另读 seedance-operations.md 第 9 节） | [seedance-operations.md](references/seedance-operations.md) 第 0.5 节与对应节 → lessons/index.md 的 `操作命令/` 及题材分类，按编号回读主库条件见必须遵守5；检查命令模板见 references/commands.md〈操作命令（延长 / 编辑 / 衔接）〉；编辑或衔接把任务值换成对应一个值，衔接与其它适用参数按 references/commands.md〈参数取舍〉 | 四段完整操作命令；旧稿修订按父稿外壳 |
 | 白模/运镜参考的检查补充（仍沿用新稿、改稿或操作路由） | 只读已选的 whitebox-driven 卡；检查命令模板见 references/commands.md〈白模与运镜参考〉。纯运镜参考不加 `--mode 白模`；秒数从交接卡抄，不能照例子编造。只在原有条件触发时加无时码/重写/父稿等参数，见该卡与 references/commands.md〈参数取舍〉。| 交付阶段与保护沿用所属任务；不新增审批，不把参考视频一律当全量白模 |
 | 要查现有稿有没有问题、先不改（「自检」「帮我看看这稿有没有问题，先别改」这类意思） | 原理页先过一眼（[principles.md](references/principles.md)）→ [qa-checklist.md](references/review/qa-checklist.md) + `scripts/check_prompt.py`；涉及整拍重写、装饰层处理，或裁定成文主规则相关提醒时，读 [writing-rules.md](references/writing-rules.md) 的「成文主规则」一节 | 一句结论 + 问题清单（镜号｜项及来源｜缺口｜影响｜建议）+ 人核提醒 + 脚本行；只出报告不改稿 |
-| 回传视频、截图或生成反馈 | [diagnose.md](references/review/diagnose.md)；需要时用 `scripts/extract_frames.py` 抽帧 | 逐句兑现、归因、最小修法与一条待审观察；获授权才写经验库 |
+| 回传视频、截图或生成反馈，要分析成片或改下一版视频稿（要改截图这张图本身走 aigc-image） | [diagnose.md](references/review/diagnose.md)；有成片就用 `scripts/extract_frames.py` 抽帧并报读数，只有截图时按已见画面记录 | 逐句兑现、归因、最小修法与一条待审观察；获授权才写经验库 |
 | 只要打斗或特效设计 | [combat.md](references/craft/combat.md) 或 [vfx.md](references/craft/vfx.md) | 白话设计，不编译提示词 |
 | 问效果叫什么或怎么写 | [references/lexicon/](references/lexicon/) 对应表 | 术语 + 可见效果 + 一句可用中文 + 理解度 |
-| 嫌某个效果、动作或镜头不够震撼、不够夸张、太普通，或要换个设计、多几个写法选 | [references/lexicon/](references/lexicon/) 对应表按小类 grep（读法见 lexicon/README；特效按 [vfx.md](references/craft/vfx.md) 第 9.5 节） | 3–5 个候选：效果名 + 画面上看到什么一句 + 适合题材；用户选定后成文，不回答就用第一个 |
+| 嫌某个效果、动作或镜头不够震撼、不够夸张、太普通，或要换个设计、多几个写法选 | [references/lexicon/](references/lexicon/) 对应表按小类 grep（读法见 lexicon/README；特效按 [vfx.md](references/craft/vfx.md) 第 9.5 节） | 3–5 个候选：效果名 + 画面上看到什么一句 + 适合题材，标一个推荐；等用户选定再成文，用户说“你来定”或已授权代选时用推荐项成文 |
 | 输入「整理经验」 | 先运行 `scripts/rule_stats.py`，再运行 `scripts/review_lessons.py`（都只读） | 用人话列候选，反模式与提醒类别的数从 rule_stats 摘；用户选定后才升级或合并 |
 
 **模式卡怎么选**
@@ -121,6 +121,6 @@ principles、seedance-format、writing-rules及附录、seedance-operations、an
 ## 交付物只含
 
 - 提示词正文只有画面、声音与 `图N / 视频N / 音频N`；内部术语、流程、诊断记录、文件名与路径留在提示词外。
-- 向用户问清画面感受与必要参数；画幅不写进提示词，未知时在开工前问清，再在 UI 设置；分辨率、帧率留给 UI。提示词以外的说明先给结论，用大白话，术语后面跟半句看得见的结果。
+- 向用户问清画面感受与必要参数；画幅不写进提示词（超长生成需要时可写在【剧情概述】开头，见 seedance-operations.md 第 9 节），未知时在开工前问清，再在 UI 设置；分辨率、帧率留给 UI。提示词以外的说明先给结论，用大白话，术语后面跟半句看得见的结果。
 - 剧情、人物、道具、特效以用户给的为全集，升级只经表头“升级”行提议；锁定项与成功项按 revise-rules 第 7 节保护：逐字锁的逐字保留，其余保住效果、强度与范围。
 - 检查行照抄 check_prompt 的输出（seedance-format 第 8 节）；文本检查只说明文本通过，成片另验；每镜动或定按用户偏好第 1 条：写了运镜的说得出作用并有一处可见变化，固定的首句写了「固定机位」。

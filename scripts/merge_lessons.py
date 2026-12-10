@@ -80,21 +80,58 @@ def main():
     if a.dry_run:
         print("dry-run：未写入")
     elif pending:
-        if SECTION not in dst:
-            dst = dst.rstrip("\n") + f"\n\n{SECTION}\n\n"
-        dst = dst.rstrip("\n") + "\n" + "\n".join(pending) + "\n"
-        # 原子替换：先写同目录临时文件，再 os.replace；出错删掉临时文件（与 log_lesson.py 同一写法）
-        tmp = dst_path + ".tmp." + str(os.getpid())
-        try:
-            with open(tmp, "w", encoding="utf-8") as f:
-                f.write(dst)
-            os.replace(tmp, dst_path)
-        except BaseException:
-            if os.path.exists(tmp):
-                os.remove(tmp)
-            raise
-        print(f"本次写入 {len(pending)} 条")
-        print(f'提醒：主库已更新，请用 build_lessons_index.py --file "{os.path.abspath(dst_path)}" 重建同目录 index.md，再运行 lint_lessons.py。', file=sys.stderr)
+        from log_lesson import exclusive_lock
+
+        path = os.path.abspath(dst_path)
+        lock_path = os.path.join(os.path.dirname(path), "." + os.path.basename(path) + ".lock")
+        # 写入分支与 log_lesson.py 共用锁，锁内重读后合并，原子替换后核对编号。
+        # dry-run 和初次统计无新增时不进此分支，不拿锁也不建锁文件。
+        with open(lock_path, "a+b") as lk, exclusive_lock(lk):
+            with open(dst_path, encoding="utf-8") as f:
+                dst = f.read()
+            main_entries = entries(dst)
+            current = main_entries.copy()
+            if os.path.isfile(darch):
+                with open(darch, encoding="utf-8") as f:
+                    for k, v in entries(f.read()).items():
+                        current.setdefault(k, v)
+
+            rows_to_append = {}
+            already_written = []
+            for k, line in zip(new, pending):
+                if k not in current:
+                    rows_to_append[k] = line
+                else:
+                    already_written.append(k)
+            # 锁内按开头统计的同一口径复核全部来源编号：等锁期间别处写入或改过的同编号条目也算冲突
+            concurrent_conflicts = [k for k in sorted(se) if k in current and k not in diff and current[k] != se[k]]
+            if already_written or concurrent_conflicts:
+                diff.extend(concurrent_conflicts)
+                print(f"锁内重读：{len(already_written)} 条在统计后已由别处写入，不再追加：{already_written}"
+                      f"；锁内发现的冲突编号：{concurrent_conflicts}", file=sys.stderr)
+
+            if rows_to_append:
+                if SECTION not in dst:
+                    dst = dst.rstrip("\n") + f"\n\n{SECTION}\n\n"
+                dst = dst.rstrip("\n") + "\n" + "\n".join(rows_to_append.values()) + "\n"
+                tmp = dst_path + ".tmp." + str(os.getpid())
+                try:
+                    with open(tmp, "w", encoding="utf-8") as f:
+                        f.write(dst)
+                    os.replace(tmp, dst_path)
+                except BaseException:
+                    if os.path.exists(tmp):
+                        os.remove(tmp)
+                    raise
+                with open(dst_path, encoding="utf-8") as f:
+                    written_ids = entries(f.read()).keys()
+                missing = (main_entries.keys() | rows_to_append.keys()) - written_ids
+                if missing:
+                    print(f"合并后核对失败：主库缺少编号 {sorted(missing)}，请人工核对。", file=sys.stderr)
+                    sys.exit(1)
+        print(f"本次写入 {len(rows_to_append)} 条")
+        if rows_to_append:
+            print(f'提醒：主库已更新，请用 build_lessons_index.py --file "{os.path.abspath(dst_path)}" 重建同目录 index.md，再运行 lint_lessons.py。', file=sys.stderr)
     else:
         print("本次写入 0 条")
     if diff:   # 有同编号不同内容：新增已照常处理，但合并没算完，退出码 3 留给人工裁定

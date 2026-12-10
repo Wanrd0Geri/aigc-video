@@ -8,7 +8,7 @@
 - **本机唯一副本**：`~/Documents/Codex/aigc-video`，从仓库克隆。
 - **两个宿主的 skills 目录都是软链**：`~/.claude/skills/aigc-video` 和 `~/.codex/skills/aigc-video` → 指向本机副本。两边读同一份文件，经验库 `references/lessons/seedance-2.5.md` 也是同一份。
 - **禁止**：在 skills 目录里放拷贝；用 `git clone` 覆盖软链；手工改软链指向；`git pull` 之外的方式"更新"。
-- **同步动作**：改完文件或写入经验后，用户说推再运行 `bash ~/Documents/Codex/aigc-video/scripts/sync.sh 一句备注`（提交 → 拉取 → 推送）。两台电脑之间由用户决定何时同步；用户说推时在改动所在电脑运行，换到另一台用之前可按第 5 节只拉取。Windows 上没有 bash，改跑 `powershell -ExecutionPolicy Bypass -File "$HOME\Documents\Codex\skills-setup\sync.ps1" "一句备注"`（同步全部共用 skill，含本仓库；先拉后推）。
+- **同步动作**：改完文件或写入经验后，用户说推再运行 `bash ~/Documents/Codex/aigc-video/scripts/sync.sh 一句备注`（提交 → 拉取 → 推送，只动本仓库）；推送前按全局规则「删除、清空、推送」那条先备份、列影响。两台电脑之间由用户决定何时同步；用户说推时在改动所在电脑运行，换到另一台用之前可按第 5 节只拉取。Windows 上没有 bash：只推本仓库时，在 `$HOME\Documents\Codex\aigc-video`（main 分支）里依次跑 `git add -A`、`git commit -m "一句备注"`（没有改动就跳过这步）、`git pull --rebase`、`git push`，哪一步报错就停下来报给用户，不往下跑（与 sync.sh 同一顺序；Windows 未实测）。`sync.ps1` 会按清单同步全部共用 skill（不只本仓库），只在用户说同步全部 skill 时用。
 
 ## 1 前置条件
 

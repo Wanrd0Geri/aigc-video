@@ -22,7 +22,7 @@ report_pulled() {
     echo "${files}"
     # 经验库（references/lessons/）只是数据，不算规则或脚本改动；不用 grep -q，避免 pipefail 下被提前关管道误判
     if [ -n "$(grep -vE '^references/lessons/' <<< "${files}" | grep -E '^(SKILL\.md$|scripts/|tests/|references/)' || true)" ]; then
-      echo "其中有规则或脚本改动，用之前跑一遍五套测试（见 SETUP.md 第 3 节）"
+      echo "其中有规则或脚本改动，用之前按 SETUP.md 第 3 节跑回归和 tests/ 下全部测试文件"
     fi
   fi
 }

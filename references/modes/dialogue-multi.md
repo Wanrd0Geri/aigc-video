@@ -1,6 +1,6 @@
 # 模式卡：多人对话
 
-**适用**：画里两人以上、有台词，固定机位或慢运镜。机位和运镜由文字定；视频1 是白模或运镜参考时改用 [whitebox-driven.md](whitebox-driven.md)，画里只有一个主体在动时用 [single-creature.md](single-creature.md)。
+**适用**：画里两人以上、有台词，固定机位或慢运镜。机位和运镜由文字定；视频1 是白模或运镜参考时改用 [whitebox-driven.md](whitebox-driven.md)；画里只有一个主体在动、且满足 [single-creature.md](single-creature.md) 的完整适用条件（速度快或身边有大参照物，没有白模也没有运镜参考视频）时才改用那张卡，不满足时（如两人固定机位对话、只有一人缓慢转头）仍用本卡。
 
 ## 必写
 

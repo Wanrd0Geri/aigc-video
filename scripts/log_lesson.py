@@ -136,7 +136,7 @@ def main():
     if any("\n" in x or "\r" in x or " | " in x for x in values if x is not None):
         sys.exit("条目字段不能含换行或字段分隔符")
     path = os.path.abspath(a.file)
-    # 同目录 .lock 文件互斥：读主库、读 archive、取号、写入与重建索引都在锁内完成
+    # 同目录 .lock 文件互斥：读主库、读 archive、取号、写入与重建索引都在锁内完成；merge_lessons.py 写入时拿同一把锁（锁文件路径两边写法一致，改一边要两边一起改）
     lock_path = os.path.join(os.path.dirname(path), "." + os.path.basename(path) + ".lock")
     with open(lock_path, "a+b") as lk, exclusive_lock(lk):
         text = open(path, encoding="utf-8").read()
