@@ -9,7 +9,7 @@ rule_stats.py — 「整理经验」前先跑：每条反模式、每类提醒�
 读报告目录（默认环境变量 AIGC_GATE_DIR，没设就是 ~/.aigc-video-gate）里全部 check_prompt 报告（kind=light 的 *.json；
 verify_delivery 的全套报告不计）和同目录的 outcomes.jsonl（log_outcome.py 写的成片结果），输出一份 Markdown，三节：
   一、反模式：每个编号的触发次数（一条提醒算一次，含已裁定的）、被裁定次数、在「采用」「部分」「否」成片里触发的次数
-      （按 outcomes.jsonl 每行记的编号算，一行算一次）、正式还是候选（按现在的反模式表）。表里的正则行都列，没触发过的也列；
+      （同一报告和成片连续相同的评价只计一次，改判另计）、正式还是候选（按现在的反模式表）。表里的正则行都列，没触发过的也列；
       报告里出现过、表里已经没有的编号排在后面，标「表里已没有」。
   二、提醒类别：总览句 / 父稿句消失 / 复读 / 密度 / 否定句 / 反模式 / 其它，各自总数（待裁定加已裁定）、已裁定条数、裁定率。
   三、最近 N 天（默认 30，含 --today 当天）：新增报告几份、涉及几份不同正文（按 delivered_sha256），有成片结果的几份、占比。
@@ -102,6 +102,28 @@ def ap_key(i):
     return (int(m.group(1)) if m else 10 ** 6, i)
 
 
+def outcome_key(d, row):
+    """报告和成片都可定位时才合并；保留不同正文复用报告文件名的情况。"""
+    report, video = row.get("report"), row.get("video")
+    if not all(isinstance(value, str) and value.strip() for value in (report, video)):
+        return None
+    return (os.path.normpath(d / report), str(row.get("sha") or ""), video.strip())
+
+
+def outcome_votes(d, rows):
+    votes, latest = [], {}
+    for row in rows:
+        key = outcome_key(d, row)
+        index = latest.get(key)
+        if index is not None and votes[index]["verdict"] == row["verdict"]:
+            votes[index] = row
+            continue
+        if key is not None:
+            latest[key] = len(votes)
+        votes.append(row)
+    return votes
+
+
 def main():
     ap = argparse.ArgumentParser(description="汇总报告目录里的检查报告与成片结果，输出 Markdown（只读）")
     ap.add_argument("--dir", default=None, help="报告目录，默认 AIGC_GATE_DIR 或 ~/.aigc-video-gate")
@@ -117,6 +139,7 @@ def main():
     d = gate_dir(a.dir)
     reports, n_full, n_bad = load_reports(d)
     outcomes, n_bad_out = load_outcomes(d)
+    outcomes = outcome_votes(d.resolve(), outcomes)
     table, _notes = CP.load_antipatterns()
     status = {r["id"]: ("候选" if r["candidate"] else "正式") for r in (table or {}).get("rows", [])}
     for i, r in (table or {}).get("code_rows", {}).items():   # 提醒带编号的代码行（AP09）也列；其余代码行的提醒不带编号，不列
@@ -153,7 +176,7 @@ def main():
     for i in ids:
         out.append(f"| {i} | {status.get(i, '表里已没有' if table else '—')} | {fired.get(i, 0)} | {adjudged.get(i, 0)} | "
                    + " | ".join(str(by_verdict[v].get(i, 0)) for v in VERDICTS) + " |")
-    out += ["", "触发 = 检查器报了几条（一镜一条，含已裁定）；成片三列 = outcomes.jsonl 里几行记了这个编号。"
+    out += ["", "触发 = 检查器报了几条（一镜一条，含已裁定）；成片三列按评价计数，同一报告同一片重复评价只算一次，改判另计。"
                 "代码实现的索引行里只有 AP09 的提醒带编号、列在表里；AP10–AP16 的提醒不带编号，这里不计。"]
 
     # 二、提醒类别

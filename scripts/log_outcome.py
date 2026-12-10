@@ -14,7 +14,7 @@ log_outcome.py — 用户评价成片之后，记一行「这份稿交出去，�
 （含已裁定的，去重保序）、裁定掉的反模式编号、模式、报告的 skill_version。v38 之前的报告没有 antipatterns / mode 字段：
 反模式编号从提醒原文里取，模式记 null。
 和记经验并列：用户评价一次成片，记经验用 log_lesson.py（要授权），记结果用本脚本，两条命令。
-只追加，不改已有的行；记错了到 outcomes.jsonl 里手工删掉那一行。
+同一报告、同一成片的最新评价、备注和经验编号均相同就跳过。补充或改判时追加，保留旧记录。
 """
 import argparse, datetime, json, os, re, sys
 from pathlib import Path
@@ -22,6 +22,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from check_prompt import ap_refs   # 提醒原文里的反模式编号（v38 之前的报告用）
+from log_lesson import exclusive_lock
+from rule_stats import load_outcomes, outcome_key
 
 VERDICTS = ("采用", "部分", "否")
 OUTCOMES = "outcomes.jsonl"
@@ -114,8 +116,21 @@ def main():
     }
     d.mkdir(parents=True, exist_ok=True)
     out = d / OUTCOMES
-    with open(out, "a", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    d = d.resolve()
+    key = outcome_key(d, row)
+    with (d / (OUTCOMES + ".lock")).open("a+b") as lock, exclusive_lock(lock):
+        history, _bad = load_outcomes(d)
+        previous = next((old for old in reversed(history) if outcome_key(d, old) == key), None)
+        if previous and all((previous.get(field) or "") == (row[field] or "")
+                            for field in ("verdict", "note", "lesson")):
+            print(f"已记过这次评价：{row['video']}｜{a.verdict}，跳过重复记录")
+            return
+        with out.open("a+b") as f:
+            if f.tell():
+                f.seek(-1, os.SEEK_END)
+                if f.read(1) != b"\n":
+                    f.write(b"\n")
+            f.write((json.dumps(row, ensure_ascii=False) + "\n").encode("utf-8"))
     print(f"已记：sha {sha8}｜{a.verdict}｜{row['video']}｜反模式 {'、'.join(fired) or '无'}｜已裁定 {'、'.join(adj) or '无'}"
           f"｜模式 {row['mode'] or '未记录'}{extra} → {out}")
 
