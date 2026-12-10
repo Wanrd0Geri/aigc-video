@@ -59,7 +59,7 @@ requirements.json 在写稿前建立，字段如下（JSON 是内部数据）：
 }
 ```
 
-- 生成类新稿的 `format` 写 `结构式`，操作命令写 `四段`。修订沿用父稿时写 `继承`，并提供 `--baseline`。用户授权迁移时按目标任务填写，生成类写 `结构式`，操作命令写 `四段`。省略 `format` 时，有父稿按 `继承`，无父稿由检查器按正文标题识别。
+- 新稿或用户授权迁移时，`format` 按目标任务填写：生成类写 `结构式`，白模与纯运镜参考写 `参考句序`，其余操作命令写 `四段`。修订沿用父稿时写 `继承`，并提供 `--baseline`。省略 `format` 时，有父稿按 `继承`，无父稿由检查器按模式与正文识别。
 - JSON 里不能写注释。complex 全套路径恒为 true（由严格审/约定的技术验收触发，不表示稿子复杂或是第一版）；false 时 verify_delivery 不放行。asks 多轮任务写 asks.txt 的路径，verify_delivery 会转发给 check_prompt；单轮任务写 null。mode、rewrite_authorized、adjudicated 是 check_prompt 的三个降噪开关（仅全量白模驱动写 "白模"，纯运镜参考写 "默认"；用户授权整镜重写父稿写 true；项目里有 adjudicated.txt 就写它的路径），自检用了什么，这里就写什么，门禁复查才和自检同一口径（v39）。 shot_seconds：无时码稿（含白模与衔接）写每镜秒数列表（有限正数，按镜号顺序，从交接卡抄），verify_delivery 转给 check_prompt --shot-seconds，和自检用同一组秒数；任何任务只要 untimed=true 就必填；衔接自动按无时码处理，untimed 省略或 false 也必填；其余有时码且未启用 untimed 的稿写 null。
 - labels 按真实上传顺序，无素材明确写 []；写 `图1` 或旧写法 `图片1` 都行，脚本会归一成 `图N / 视频N / 音频N` 再与正文核对。assets 每份一条 `{ "label": "图1", "status": "read", "role": "只负责衣服", "evidence": "实际读取记录与相关可见事实" }`；读不到标 missing，不能放行。
 - 精确文字用 exact_locks，新稿无需伪造父稿。语义要求须进入 requirements，不能把故事、动作、结果只留在原始请求里不核对。锁定列表由原请求建立，不从成稿倒推。**source 只能引本次对话的原请求、有效补充或真实父稿**：持久记忆、旧项目文件、以前会话里的设定不能当 requirement 的 source，除非用户在本次对话里确认过（那就引用用户本次确认的那句话）；没确认的设定留在表头"待你定"行，不进 requirements、不进 exact_locks。

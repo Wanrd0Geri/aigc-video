@@ -11,7 +11,7 @@ python3 scripts/verify_delivery.py --prompt prompt.txt --requirements requiremen
 报告早于本轮用户消息、或属于别的会话时不算本轮验收，必须为当前要求重跑。
 
 requirements.json 里与机械检查有关的字段（quality-gate.md 模板）：
-  format   结构式 / 四段 / 五段 / 六段 / 继承；填写时转给 check_prompt --format。省略时有父稿按“继承”，无父稿由检查器按标题识别结构式或四段。
+  format   结构式 / 四段 / 五段 / 六段 / 参考句序 / 继承；填写时转给 check_prompt --format。省略时有父稿按“继承”，无父稿由检查器按模式与正文识别格式。
   asks     多轮任务的 asks.txt 路径（相对路径先按当前目录找，找不到再按 requirements.json 所在目录找），转给 check_prompt --asks；单轮写 null。
   mode     白模 / 默认（缺省默认）：仅全量白模驱动的稿写 白模，纯运镜参考写 默认，转给 check_prompt --mode；自检用了什么模式，门禁复查就写什么。
   rewrite_authorized  true / false（缺省 false）：用户授权整镜重写父稿时 true，转给 check_prompt --rewrite-authorized。
@@ -115,8 +115,8 @@ def evaluate(args):
     if not isinstance(req.get('complexity_reason', ''), str) or not req.get('complexity_reason', '').strip():
         raise ValueError('必须写 complexity_reason：本次是用户要求严格审，还是事先约定的技术验收')
     fmt = req.get('format') or ('继承' if args.baseline else None)
-    if fmt is not None and fmt not in ['结构式', '四段', '五段', '六段', '继承']:
-        raise ValueError('requirements.format 只能是 结构式 / 四段 / 五段 / 六段 / 继承')
+    if fmt is not None and fmt not in ['结构式', '四段', '五段', '六段', '参考句序', '继承']:
+        raise ValueError('requirements.format 只能是 结构式 / 四段 / 五段 / 六段 / 参考句序 / 继承')
     if fmt == '继承' and not args.baseline:
         raise ValueError('requirements.format 为“继承”时必须给 --baseline 父稿')
     # 多轮任务的要求清单：相对路径先按当前目录，再按 requirements.json 所在目录找
@@ -214,7 +214,7 @@ def evaluate(args):
     sys.dont_write_bytecode = True
     import check_prompt
     parent_lines = parent.splitlines()
-    parent_fmt = check_prompt.known_format(parent_lines) if args.baseline else None
+    parent_fmt = check_prompt.known_format(parent_lines, mode) if args.baseline else None
     field_head = check_prompt.HEAD_PATTERNS[check_prompt.FIELD_HEAD_STYLE]
     allow_fields = any(field_head.match(line) for line in parent_lines)
     if args.partial:

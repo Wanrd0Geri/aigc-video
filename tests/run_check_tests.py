@@ -525,7 +525,7 @@ WARN_CASES = [("weak_motion.txt", [], "弱措辞"), ("dense_beats.txt", [], "节
               ("density_under_line.txt", [], "镜1 朝向只写了方位词：「看向画面左侧」"),   # 嘴角、额头是表情与细节，不是朝向判据，照报
               ("ap_baimo_lens.txt", ["--labels", "图1,视频1", "--mode", "白模"], "反模式 AP07（候选，未试（模式约定，L153））：「镜头1（0-6秒）」「镜头2（6-12秒）」"),
               ("ap_baimo_lens.txt", ["--labels", "图1,视频1", "--mode", "白模"], "反模式 AP08（候选，未试（模式约定，L153））：「24mm」「超广角」"),
-              ("ap_baimo_lens.txt", ["--labels", "图1,视频1", "--mode", "白模"], "反模式 AP09（候选，未试（模式约定，L153））：命令区没有「严格保持」「切点前后状态一致」「角色一致性」任一句"),   # 命令区没有严格保持 / 切点前后状态一致 / 角色一致性
+              ("ap_baimo_lens.txt", ["--labels", "图1,视频1", "--mode", "白模"], "反模式 AP09（候选，未试（模式约定，L153））：全文没有识别到一致性句（如「严格保持」「切点前后状态一致」「保持角色一致性」）"),   # 命令区没有严格保持 / 切点前后状态一致 / 角色一致性
               ("ap_speed_center_resize.txt", [], "镜2 反模式 AP01（两条以上 L047、L144）：「钉在画面中心」"),
               ("ap_baimo_env.txt", ["--untimed", "--labels", "图1,视频1", "--mode", "白模"], "反模式 AP05（两条以上 L152）：「方块对应竹子」「圆盘对应山」"),   # 环境词表补竹、草、房、墙、桥、山、路
               ("ap_baimo_env.txt", ["--untimed", "--labels", "图1,视频1", "--mode", "白模"], "反模式 AP07（候选，未试（模式约定，L153））：「第2秒」"),   # 标题不带秒数，正文的第几秒也抓
@@ -1715,7 +1715,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ids9 = [it["id"] for it in rep9.get("antipatterns") or []]
     p9 = run([STATS, "--dir", gate9, "--today", "2026-10-01"])
     ok = ("AP09" in ids9 and rep9["hint_types"]["反模式"] == len(ids9) and "| AP09 | 候选 | 1 | 0 | 0 | 0 | 0 |" in p9.stdout)
-    M_EXTRA.append(("AP09（白模命令区缺一致性句）提醒带编号：进报告的 antipatterns，rule_stats 按编号统计、标候选", ok, (ids9, p9.stdout[-300:]) if not ok else "ok"))
+    M_EXTRA.append(("AP09（白模全文缺一致性句）提醒带编号：进报告的 antipatterns，rule_stats 按编号统计、标候选", ok, (ids9, p9.stdout[-300:]) if not ok else "ok"))
 for name, ok, detail in M_EXTRA:
     fails += 0 if ok else 1
     print(("PASS" if ok else "FAIL"), f"| {name} |", detail if not ok else "ok")

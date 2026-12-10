@@ -16,6 +16,8 @@
 
 ## 白模与运镜参考
 
+新稿按 seedance-operations 第 5 节的句序成文。纯运镜参考用 `--format 参考句序`，模式保持默认。修订用 `--baseline` 继承父稿，仅在用户要求迁移时显式指定新格式。
+
 全量白模且白模拥有全片时长时常用命令：`python3 -X utf8 $HOME/Documents/Codex/aigc-video/scripts/check_prompt.py --prompt "<完整稿.txt>" --task 生成 --labels "<本次素材，逗号分隔>" --mode 白模 --untimed --shot-seconds "<交接卡每镜秒数，逗号分隔>" --report "<本机报告.json>"`
 
 ## 参数取舍

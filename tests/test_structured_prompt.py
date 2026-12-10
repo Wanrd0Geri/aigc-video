@@ -47,6 +47,96 @@ class StructuredPrompt(unittest.TestCase):
             self.assertEqual(result.returncode, code, result.stderr + result.stdout)
             return json.loads(result.stdout)
 
+    WHITEBOX = (
+        "视频1是粗颗粒度白模参考，仅提供站位、动线、运镜与切镜，不采用白模的外观、材质和场景。",
+        "蓝色人形对应图1中的少年。",
+        "镜头1：固定机位，中景，少年停在画面左侧，抬眼望向窗外。",
+        "背景采用图2中的山路。",
+        "最终画面采用国风漫画风格，保持角色一致性。",
+    )
+
+    def whitebox(self, sentences, *args, **kwargs):
+        prompt = "\n".join([*sentences, CLOSING])
+        return self.check(prompt, "--mode", "白模", "--untimed", *args, **kwargs)
+
+    def test_whitebox_official_order(self):
+        draft = self.WHITEBOX
+        for role in (draft[0], draft[0].replace("粗颗粒度", "细颗粒度")):
+            result = self.whitebox((role, *draft[1:]))
+            self.assertEqual(result["effective_format"], "参考句序")
+            self.assertFalse(any("白模句序" in w or "AP09" in w for w in result["warnings"]), result)
+        # 官方句序也可以写成一段自然文。
+        prose = "".join(draft).replace("镜头1：", "起幅，")
+        self.assertFalse(any("白模句序" in w for w in self.whitebox([prose])["warnings"]))
+
+    def published_whitebox_example(self):
+        manual = (ROOT / "references/seedance-operations.md").read_text(encoding="utf-8")
+        return manual.split("完整示例（白模决定镜头时长）", 1)[1].split("```text\n", 1)[1].split("\n```", 1)[0]
+
+    def test_whitebox_published_example(self):
+        result = self.check(self.published_whitebox_example(), "--mode", "白模", "--untimed", "--labels", "视频1,图1,图2,图3")
+        self.assertEqual(result["warnings"], [])
+
+    def test_whitebox_style_word_in_shot(self):
+        example = self.published_whitebox_example()
+        self.assertIn("晨光擦过老妇人的脸", example)
+        draft = example.replace("晨光擦过老妇人的脸", "写实的晨光擦过老妇人的脸")
+        result = self.check(draft, "--mode", "白模", "--untimed", "--labels", "视频1,图1,图2,图3")
+        self.assertEqual(result["warnings"], [])
+
+    def test_whitebox_missing_or_reversed(self):
+        draft = self.WHITEBOX
+        for i, name in enumerate(("视频1职责声明", "颜色或形体", "按时间线", "背景用哪张图", "最终画面风格")):
+            with self.subTest(missing=name):
+                warnings = self.whitebox(draft[:i] + draft[i + 1:])["warnings"]
+                self.assertTrue(any("缺少" + name in w for w in warnings), warnings)
+        for i in range(4):
+            swapped = list(draft)
+            swapped[i:i + 2] = reversed(swapped[i:i + 2])
+            with self.subTest(swap=i):
+                order = [w for w in self.whitebox(swapped)["warnings"] if "句序颠倒" in w]
+                names = ("视频1职责声明", "颜色或形体", "按时间线", "背景用哪张图", "最终画面风格")
+                self.assertEqual(len(order), 1, order)
+                self.assertIn(names[i], order[0])
+                self.assertIn(names[i + 1], order[0])
+        for wrong in (draft[0].replace("材质和", ""), draft[0].replace("站位、动线、运镜与切镜", "参考")):
+            self.assertTrue(any("缺少视频1职责声明" in w for w in self.whitebox((wrong, *draft[1:]))["warnings"]))
+        self.assertTrue(any("缺少颜色或形体" in w for w in self.whitebox(
+            (draft[0], draft[1].replace("对应", "就是"), *draft[2:]))["warnings"]))
+
+    def test_whitebox_ap09_searches_whole_draft_and_inherits_parent(self):
+        old = (CASES / "ap_baimo_lens.txt").read_text(encoding="utf-8")
+        old = old.replace(CLOSING, "画面采用胶片质感，保持角色一致性。\n" + CLOSING)
+        result = self.check(old, "--mode", "白模", baseline=old)
+        self.assertEqual(result["effective_format"], "四段")
+        self.assertFalse(any("AP09" in w or "白模句序" in w for w in result["warnings"]))
+        self.whitebox(self.WHITEBOX, baseline=old, code=1)
+        self.whitebox(self.WHITEBOX, "--format", "参考句序", baseline=old)
+        missing = self.whitebox([*self.WHITEBOX[:-1], "最终画面采用国风漫画风格。"])
+        self.assertTrue(any("AP09" in w for w in missing["warnings"]))
+
+    def test_whitebox_partial_keeps_background_and_style(self):
+        parent = "\n".join([*self.WHITEBOX, CLOSING])
+        for source in (parent, parent.replace("。\n背景", "。背景")):
+            result = self.check(self.WHITEBOX[2].replace("窗外", "门口"), "--mode", "白模", "--partial",
+                                "--lock", self.WHITEBOX[3], "--lock", self.WHITEBOX[4], baseline=source)
+            self.assertEqual(result["effective_format"], "参考句序")
+
+    def test_camera_reference_keeps_default_checks(self):
+        draft = "\n".join(("只参考视频1的横移。", self.WHITEBOX[2], *self.WHITEBOX[3:], CLOSING))
+        result = self.check(draft, "--format", "参考句序")
+        self.assertEqual(result["mode"], "默认")
+        self.assertFalse(any("白模句序" in w or "AP09" in w for w in result["warnings"]))
+        self.check(draft.replace(CLOSING, ""), "--format", "参考句序", code=1)
+
+    def test_camera_contract_infers_format(self):
+        for move in ("运镜", "横移", "推镜", "摇镜", "跟拍", "摄影机运动"):
+            with self.subTest(move=move):
+                draft = "\n".join((f"严格保持视频1的{move}，其余不采用。", *self.WHITEBOX[2:], CLOSING))
+                result = self.check(draft)
+                self.assertEqual(result["mode"], "默认")
+                self.assertEqual(result["effective_format"], "参考句序")
+
     def test_c1_auto_explicit_and_inherited_format(self):
         self.assertEqual(self.check(FOUR)["effective_format"], "四段")
         for args in ((), ("--format", "结构式")):

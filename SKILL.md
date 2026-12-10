@@ -22,11 +22,11 @@ description: 即梦 Seedance 2.5 视频提示词导演。用于：写新提示�
 ## 必须遵守
 
 1. **只写当前画面。** 每镜只写此刻能拍到的人、部位、物件与空间，画框外的东西不写，「找东西」「尖端对着他」这类也改成画面里看得见的结果。详细写法与信息取舍只在 [writing-rules.md](references/writing-rules.md) 维护：多镜世界布局与逐镜可见清单见 D06；画外线索、已完成动作、抽象词与发力结果、用户点名要的部位细节和用户原话里的词保留，并写成它的可见结果（细则见成文主规则及附录第6–8、20、59条）。
-2. **生成类新稿默认用结构式，操作命令用四段，改稿继承父稿。** 新稿末行逐字写 `全片不添加BGM，不添加字幕。`。生成类格式见 [seedance-format.md](references/seedance-format.md) 第 1、6 节，操作命令见 [seedance-operations.md](references/seedance-operations.md) 第 0.5 节。改稿的格式、固定句保护与迁移授权见 [revise-rules.md](references/review/revise-rules.md) 第 13 节，公开交付见 seedance-format 第 8 节。两种写法的内容去处见 [成文主规则去处表](references/writing-rules.md#成文主规则去处表第-1378-条共用)。
+2. **生成类新稿默认用结构式，操作命令用四段，改稿继承父稿。** 白模和纯运镜参考的新命令按 [seedance-operations.md](references/seedance-operations.md) 第 5 节的官方句序写，省去四段段名。新稿末行逐字写 `全片不添加BGM，不添加字幕。`。生成类格式见 [seedance-format.md](references/seedance-format.md) 第 1、6 节，操作命令见 [seedance-operations.md](references/seedance-operations.md) 第 0.5 节。改稿的格式、固定句保护与迁移授权见 [revise-rules.md](references/review/revise-rules.md) 第 13 节，公开交付见 seedance-format 第 8 节。两种写法的内容去处见 [成文主规则去处表](references/writing-rules.md#成文主规则去处表第-1378-条共用)。
 3. **素材只在所属段绑定一次，只借用户点名项。** 归属与读取见 [seedance-format.md](references/seedance-format.md) 第2节；用户点名借动作按 combat 第9节白名单。
 4. **默认不用否定句。** 先改正向；无等价写法时按 [writing-rules-annex.md](references/writing-rules-annex.md) 第62条，只在指定位置写一次，末尾只留固定句；脚本提醒逐条裁定，反模式与证据等级见 [antipatterns.md](references/antipatterns.md)。
 5. **经验有证据边界。** 具体任务明确后，写稿前先按题材 grep [index.md](references/lessons/index.md) 的两三个分类；用户点名机位、角度或运镜时「摄影」必查，禁止整读；已试不等于稳定成功，未试可用但不得冒称已验证。案例适配与读法按新稿路由；案例不决定外壳或运镜，分别按 format 与用户偏好第1条。要看现象、写法 A/B、来源时，按编号读主库那一行。
-6. **操作命令不得漏官方必填项。** 延长、编辑、衔接、首尾帧、关键帧、宫格、白模、绿幕、一键成片必读 [seedance-operations.md](references/seedance-operations.md) 第0.5节及对应节；必填/约束句位置与旧稿继承按该节。
+6. **操作命令不得漏官方必填项。** 延长、编辑、衔接、首尾帧、关键帧、宫格、绿幕、一键成片必读 [seedance-operations.md](references/seedance-operations.md) 第0.5节及对应节；必填/约束句位置与旧稿继承按该节。白模与纯运镜参考读第 5 节。
 7. **每次生成独立自洽。** 每镜、每稿自足；已完成动作、反馈原句修法、每轮禁止项推导，见 writing-rules 附录第8、60、61条。
 8. **写法分主次。** 每拍三样、每镜1–2个关键事件及成文后压缩审校；完整细则与去处只在 [writing-rules.md](references/writing-rules.md)「成文主规则」维护，写新稿必读。
 
@@ -50,7 +50,7 @@ description: 即梦 Seedance 2.5 视频提示词导演。用于：写新提示�
 | 写新提示词（单镜、多镜） | principles.md → modes/ 选中卡 → lessons/index.md（按题材 grep 两三个分类，摄影与回读按必须遵守 5） → cases/ 索引 → seedance-format.md 与 writing-rules.md 正文（八条主规则、五道门、决策、建议、去处）的适用部分 → directing-upgrade.md、适用工艺卡、命中的 lexicon/ 表。模式卡、案例与附录读法见表下。检查命令读 commands.md〈新稿成文〉〈参数取舍〉。 | 表头 + 完整提示词 + 检查行，一轮交付，不等确认 |
 | 用户要先看分镜、先看镜头表、先定结构再写（多镜新稿） | 第一阶段读上一行的范围，但 commands.md 留到成文后再读，seedance-format.md 先只读 §2、§8（涉及起点、风格或时间预算补 §3、§4），writing-rules.md 先读成文主规则、五道门的设计约束与适用决策、建议、去处；这一阶段不运行正文检查。用户确认后补齐上一行其余适用部分再成文。 | 表头 + 八列镜头表，只问要改哪一行；确认后按上一行交付 |
 | 改现有提示词 | lessons 先按分类 grep index.md，按编号回读主库条件见必须遵守5 → [revise-rules.md](references/review/revise-rules.md) → 本次改动涉及的工艺卡；涉及整拍重写、装饰层处理，或裁定成文主规则相关提醒时，读 [writing-rules.md](references/writing-rules.md) 的「成文主规则」一节；检查命令模板见 references/commands.md〈改现有提示词〉，参数取舍见 references/commands.md〈参数取舍〉 | 整份重编版（单独一个代码块，未改镜头逐字同父稿）+ 块外修改标记 + 检查行；不为表头全文加载新稿格式或严格审文件 |
-| 操作命令（30 到 180 秒的超长生成不算：按“写新提示词”那一行写结构式，另读 seedance-operations.md 第 9 节） | [seedance-operations.md](references/seedance-operations.md) 第 0.5 节与对应节 → lessons/index.md 的 `操作命令/` 及题材分类，按编号回读主库条件见必须遵守5；检查命令模板见 references/commands.md〈操作命令（延长 / 编辑 / 衔接）〉；编辑或衔接把任务值换成对应一个值，衔接与其它适用参数按 references/commands.md〈参数取舍〉 | 四段完整操作命令；旧稿修订按父稿外壳 |
+| 操作命令（30 到 180 秒的超长生成不算：按“写新提示词”那一行写结构式，另读 seedance-operations.md 第 9 节） | [seedance-operations.md](references/seedance-operations.md) 第 0.5 节与对应节 → lessons/index.md 的 `操作命令/` 及题材分类，按编号回读主库条件见必须遵守5；检查命令模板见 references/commands.md〈操作命令（延长 / 编辑 / 衔接）〉；编辑或衔接把任务值换成对应一个值，衔接与其它适用参数按 references/commands.md〈参数取舍〉 | 四段完整操作命令（白模与纯运镜参考按 seedance-operations 第 5 节句序、不套段名）；旧稿修订按父稿外壳 |
 | 白模/运镜参考的检查补充（仍沿用新稿、改稿或操作路由） | 只读已选的 whitebox-driven 卡；检查命令模板见 references/commands.md〈白模与运镜参考〉。纯运镜参考不加 `--mode 白模`；秒数从交接卡抄，不能照例子编造。只在原有条件触发时加无时码/重写/父稿等参数，见该卡与 references/commands.md〈参数取舍〉。| 交付阶段与保护沿用所属任务；不新增审批，不把参考视频一律当全量白模 |
 | 要查现有稿有没有问题、先不改（「自检」「帮我看看这稿有没有问题，先别改」这类意思） | 原理页先过一眼（[principles.md](references/principles.md)）→ [qa-checklist.md](references/review/qa-checklist.md) + `scripts/check_prompt.py`；涉及整拍重写、装饰层处理，或裁定成文主规则相关提醒时，读 [writing-rules.md](references/writing-rules.md) 的「成文主规则」一节 | 一句结论 + 问题清单（镜号｜项及来源｜缺口｜影响｜建议）+ 人核提醒 + 脚本行；只出报告不改稿 |
 | 回传视频、截图或生成反馈，要分析成片或改下一版视频稿（要改截图这张图本身走 aigc-image） | [diagnose.md](references/review/diagnose.md)；有成片就用 `scripts/extract_frames.py` 抽帧并报读数，只有截图时按已见画面记录 | 逐句兑现、归因、最小修法与一条待审观察；获授权才写经验库 |

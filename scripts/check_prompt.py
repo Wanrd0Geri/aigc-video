@@ -461,13 +461,70 @@ AP_SHOT_SCENES = ("镜内", "速度镜", "贴身近景")   # 逐镜扫、逐镜�
 AP_GATED = ("速度镜", "贴身近景")                # 该镜正文有表里写的判定词才扫
 AP_LEVELS = ("两条以上", "单次", "未试")          # 单次、未试的行提醒时在编号后标「候选」
 AP_CODE_TEXT = {"AP02"}   # 正则从表里读、文案在代码里的行：AP02 = “取景写成了‘能装下什么’”那条老提醒，通用扫描跳过它
-AP_CODE_TAGGED = {"AP09"}  # 触发在代码里、提醒带编号的索引行（AP09 = 白模命令区缺一致性句）；AP10–AP16 的提醒不带编号
+AP_CODE_TAGGED = {"AP09"}  # 触发在代码里、提醒带编号的索引行（AP09 = 白模全文缺一致性句）；AP10–AP16 的提醒不带编号
 AP_INDEX_RE = re.compile(r"实现\s*[：:]\s*代码")  # 触发列写「实现：代码」的是索引行，脚本不读
 AP_SPAN_RE = re.compile(r"\x60([^\x60]+)\x60")    # 反引号里的正则
 ESC_PIPE = "\\" + "|"                  # Markdown 表格里转义过的竖线（反斜杠加竖线），读正则时还原
 SHOT_PREFIX_RE = re.compile(r"^镜\d+\s+")        # 提醒开头的镜号（镜1 ）；裁定清单比对时去掉
-# v38 回放：--mode 白模 时命令区要有一句一致性约定（seedance-operations 第 0.5 节、白模模式卡），这三样一样都没有就给一条候选提醒；默认模式不报
-WB_CONSISTENCY_RE = re.compile(r"严格保持|切点前后状态一致|角色一致性")
+# AP09 沿用旧稿的契约词，也认第 5 节收尾句的常用写法。
+WB_CONSISTENCY_RE = re.compile(r"严格保持|切点前后状态一致|角色一致性|(?:人物|角色|身份|外形|造型)(?:全程)?保持一致|保持(?:人物|角色|身份|外形|造型)一致|不穿模不变脸")
+CAMERA_REFERENCE_RE = re.compile(r"(?:(?:只|仅)(?:参考|借用?|沿用)|严格保持)视频\s*1的(?:动态)?(?:运镜|横移|推镜|摇镜|跟拍|摄影机运动)"
+                                 r"|视频\s*1[^。；;\n]*(?:运镜参考|只提供横移|仅提供运镜)")
+WB_IMAGE = r"图片?\s*\d+"
+WB_CLAUSE = r"[^。！？；;\n]*(?:[。；;\n]\s*不(?:采用|沿用|使用|参考|继承|保留)[^。！？；;\n]*)?"
+WB_BACKGROUND_RE = re.compile(r"(?:背景|场景)" + r"[^，。！？；;\n]*?" + WB_IMAGE
+                              + "|" + WB_IMAGE + r"[^，。！？；;\n]*(?:作为|用作|提供|用于|定义|决定|为)(?:画面的)?(?:背景|场景)")
+WB_STYLE_RE = re.compile(r"(?:最终|整体|全片)(?:画面|视频)?(?:风格|画风|质感|采用|呈现|为|是)|画风|风格|水墨|写实|胶片质感|国风漫画")
+
+
+def whitebox_sequence_warnings(text, heads):
+    """用正文线索定位第 5 节的五项；按字符位置核对，同一行也能换句。"""
+    duty = None
+    for candidate in re.finditer(r"(?:只参考|仅参考|参考)?视频\s*1(?!\d)" + WB_CLAUSE, text):
+        parts = re.split(r"不(?:采用|沿用|使用|参考|继承|保留)", candidate.group(), maxsplit=1)
+        if len(parts) == 2:
+            scope, excluded = parts
+            if (re.search(r"提供|参考|负责|仅用|只用|只取|保留|保持", scope)
+                    and re.search(r"站位|动线|机位|运镜|切[镜点]|构图|动作|位置|路径|节奏|光影|空间|调度|轨迹|景别", scope)
+                    and re.search(r"外观|外形|外貌|造型", excluded) and "材质" in excluded
+                    and re.search(r"场景|背景", excluded)):
+                duty = candidate
+                break
+    mapping = re.search(r"(?:色|红|蓝|黄|绿|紫|灰|黑|白|橙|粉|模型|形体|人形|人偶|几何体|球|方块|圆柱|锥|胶囊|代理|白模)"
+                        r"[^，,。；;\n]*?(?<!不)对应(?:于)?[^，,。；;\n]+", text)
+    background = WB_BACKGROUND_RE.search(text)
+    # 镜头里也可能写“写实”等风格词，收尾用最后一个风格匹配定位。
+    style_matches = list(WB_STYLE_RE.finditer(text))
+    style = style_matches[-1] if style_matches else None
+    consistency = WB_CONSISTENCY_RE.search(text, style.start() if style else 0)
+    offsets = [m.start() for m in re.finditer("\n", text)]
+    shot_positions = [0 if h[0] == 0 else offsets[h[0] - 1] + 1 for h in heads]
+    if not shot_positions:
+        beat = re.search(r"(?:起初|起幅|开场|随后|接着|最后一拍|第[一二三四五六七八九十\d]+[秒拍]|(?:全景|中景|近景|特写)[，、：])", text)
+        if beat:
+            shot_positions.append(beat.start())
+    steps = (
+        ("视频1职责声明（提供哪些维度，排除白模外观、材质和场景）", [duty.start()] if duty else []),
+        ("颜色或形体到角色的对应句", [mapping.start()] if mapping else []),
+        ("按时间线逐拍写画面的句子", shot_positions),
+        ("背景用哪张图的句子", [background.start()] if background else []),
+        ("最终画面风格与一致性句", [style.start()] if style else []),
+    )
+    warnings = []
+    previous_end, previous_name = -1, ""
+    for name, positions in steps:
+        if not positions:
+            warnings.append("白模句序缺少" + name)
+            continue
+        if positions[0] < previous_end:
+            warnings.append(f"白模句序颠倒：{name}应在{previous_name}之后")
+        else:
+            previous_end, previous_name = positions[-1], name
+    if style and not consistency:
+        warnings.append("白模句序：最终画面风格之后缺少一致性句")
+    return warnings
+
+
 # ---- v38 度量回路：报告里的提醒类别与反模式编号（scripts/rule_stats.py 也 import 这几样；scripts/log_outcome.py 只 import ap_refs）----
 HINT_TYPES = ("总览句", "父稿句消失", "复读", "密度", "否定句", "反模式", "其它")   # 报告 hint_types 的键，固定这个顺序
 AP_TAG_RE = re.compile(r"反模式 (AP\d+)（")       # 提醒里的反模式编号（AP02 那条的编号在句末）
@@ -708,6 +765,23 @@ def prompt_shots(lines, fmt, allow_fields=False, partial=False):
         heads = [h for h in heads if h[0] < end]
         return heads, shot_blocks(lines, heads, section_end=end)
     heads = parse_heads(lines, allow_fields=allow_fields)
+    if fmt == "参考句序" and heads:
+        # 收尾的背景、风格与固定句属于全稿，换最后一镜时随父稿保留。
+        for i in range(heads[-1][0], len(lines)):
+            for start in re.finditer(r"(?:^|(?<=[。！？；;]))[ \t]*", lines[i]):
+                pos = start.end()
+                if not (WB_BACKGROUND_RE.match(lines[i], pos) or WB_STYLE_RE.match(lines[i], pos)
+                        or CLOSING_ANY_RE.match(lines[i], pos)):
+                    continue
+                if not lines[i][:pos].strip():
+                    return heads, shot_blocks(lines, heads, section_end=i)
+                # 收尾跟在末镜同一行。保留原分界，局部合成时原样接回。
+                blocks = shot_blocks(lines, heads, section_end=i + 1)
+                _, body, tail = blocks[-1]
+                tail.insert(0, body[-1][pos:])
+                body[-1] = body[-1][:pos]
+                return heads, blocks
+        return heads, shot_blocks(lines, heads, section_end=len(lines))
     return heads, shot_blocks(lines, heads, len(lines) if fmt == "四段" else None)
 
 
@@ -804,11 +878,15 @@ def infer_task(baseline_text):
     return infer_task_from_text(baseline_text)
 
 
-def known_format(lines):
+def known_format(lines, mode="默认"):
     """识别实际外壳；未知旧外壳保留继承兼容，不猜成新格式。"""
     if structure_ranges(lines):
         return "结构式"
     labels = headers_of(lines, parse_heads(lines))
+    if not labels:
+        lead = operation_text("\n".join(lines))
+        if mode == "白模" or CAMERA_REFERENCE_RE.search(lead):
+            return "参考句序"
     return next((name for name, expected in FORMAT_LABELS.items() if labels == expected), None)
 
 
@@ -851,6 +929,10 @@ def synthesize(baseline_lines, cand_lines, errors, unchanged_ids, baseline_fmt=N
     out.extend(baseline_lines[:first])
     for (h, body, tail) in b_blocks:
         out.extend(repl.get(h[2], body))
+        if (baseline_fmt == "参考句序" and body and tail
+                and baseline_lines[h[0] + len(body) - 1] == body[-1] + tail[0]):
+            out[-1] += tail[0]
+            tail = tail[1:]
         out.extend(tail)
     return out
 
@@ -1675,8 +1757,8 @@ def main():
     ap.add_argument("--prompt", required=True)
     ap.add_argument("--task", default=None, choices=["生成", "编辑", "延长", "衔接", "修订"],
                     help="最终命令的性质；不给时按合成后全稿推断，结构式看【剧情概述】，四段稿看情节段开头的命令区；checked 写出推断结果，建议显式传")
-    ap.add_argument("--format", dest="fmt", default=None, choices=["结构式", "四段", "五段", "六段", "继承"],
-                    help="提示词外壳；新稿按标题识别结构式，其他按四段；修订默认按 --baseline 父稿继承，继承须提供父稿")
+    ap.add_argument("--format", dest="fmt", default=None, choices=["结构式", "参考句序", "四段", "五段", "六段", "继承"],
+                    help="提示词外壳；白模和纯运镜参考可用参考句序，其他新稿按标题识别结构式或四段；修订默认按 --baseline 父稿继承，继承须提供父稿")
     ap.add_argument("--total", type=float, default=None,
                     help="要求的总时长，单位秒（如 12）；有时码生成稿核对末镜结束时间，无时码稿用 --shot-seconds 之和对照，编辑按原视频区间检查")
     ap.add_argument("--untimed", action="store_true",
@@ -1703,8 +1785,8 @@ def main():
     ap.add_argument("--report", default=None, help="把机械检查结果另存为 JSON（kind=light），供 hooks/stop_gate.py 守门核对；有错误也写（ready=false）")
     ap.add_argument("--negative-exception", default="", help=f"必要否定句逐句点名，多句用“；”分开；{NEG_POSITION_NOTE}。点名句必须在稿里整句存在，不能用片段；结构式【严禁】按整行点名，四段稿按整句点名，旧壳须覆盖超过预算的独立条款。最终仍须专业裁定")
     ap.add_argument("--mode", choices=["白模", "默认"], default="默认",
-                    help="白模：仅全量白模，纯运镜参考不用此模式，命令区的对应句就是该有的内容——命令区总览句提醒不报，反模式表里场合是白模的行才扫；"
-                         "朝向只写方位词、跟拍没有位移证据、未识别到摄影运动三条也不报（朝向和运镜由视频1给）；命令区缺一致性句"
+                    help="白模：仅全量白模，纯运镜参考不用此模式。无段名稿核对第 5 节五项句序，旧稿的命令区总览句提醒不报，反模式表里场合是白模的行才扫；"
+                         "朝向只写方位词、跟拍没有位移证据、未识别到摄影运动三条也不报（朝向和运镜由视频1给）；全文缺一致性句"
                          "（严格保持 / 切点前后状态一致 / 角色一致性）报 AP09（候选）")
     ap.add_argument("--rewrite-authorized", action="store_true",
                     help="用户已授权整镜重写：不报“父稿有 N 句在新稿里消失”和父稿、起点稿的长度增长提醒，只报字数；--asks 照旧核对")
@@ -1752,9 +1834,14 @@ def main():
         bail("--origin 起点稿去空白后为空，无法计算累计增长")
     baseline_lines = baseline_text.splitlines() if a.baseline else None
     revision = a.baseline is not None
-    requested_fmt = a.fmt or ("继承" if revision else ("结构式" if structure_ranges(cand_lines) else "四段"))
+    requested_fmt = a.fmt or ("继承" if revision else "四段")
+    if not a.fmt and not revision:
+        if structure_ranges(cand_lines):
+            requested_fmt = "结构式"
+        elif a.task in (None, "生成") and known_format(cand_lines, a.mode) == "参考句序":
+            requested_fmt = "参考句序"
     inherit_format = requested_fmt == "继承"
-    baseline_fmt = known_format(baseline_lines) if revision else None
+    baseline_fmt = known_format(baseline_lines, a.mode) if revision else None
     fmt = (baseline_fmt or "继承") if inherit_format else requested_fmt
     structural = fmt == "结构式"
     allow_fields = revision and any(HEAD_PATTERNS[FIELD_HEAD_STYLE].match(line) for line in baseline_lines)
@@ -1783,10 +1870,13 @@ def main():
         checked.append(f"--task 修订 已按父稿判断为「{task}」")
     elif a.task is None:
         task = infer_task_from_text(text)
-        source = "【剧情概述】" if structural else "情节段开头的命令区"
+        source = "【剧情概述】" if structural else ("视频职责声明" if fmt == "参考句序" else "情节段开头的命令区")
         checked.append(f"没给 --task，按{source}推断为「{task}」；建议显式传 --task")
     else:
         task = a.task
+    if fmt == "参考句序":
+        if task != "生成" or headers_of(lines, parse_heads(lines)):
+            errors.append("参考句序只用于无段名的白模或纯运镜参考生成稿")
     if structural and task in ("编辑", "延长", "衔接"):
         warnings.append(f"这份{task}用了结构式；操作命令用四段装法，见 seedance-operations 第 0.5 节")
     untimed = a.untimed or task == "衔接"
@@ -1905,7 +1995,7 @@ def main():
         b_hdrs = headers_of(baseline_lines, parse_heads(baseline_lines, allow_fields=allow_fields))
         if hdrs != b_hdrs:
             errors.append(f"外壳没有继承父稿：父稿标题 {b_hdrs}，新稿标题 {hdrs}；修订默认继承父稿外壳，不为通过检查迁移格式；"
-                          f"要换外壳须本次明确授权，并指定 --format 结构式 或 --format 四段")
+                          f"要换外壳须本次明确授权，并指定目标 --format（结构式、四段或参考句序）")
         else:
             checked.append(f"外壳与父稿一致：{b_hdrs}")
     if fmt in FORMAT_LABELS:
@@ -1956,10 +2046,14 @@ def main():
             head = " / ".join(summary_like)[:40]
             warnings.append(f"情节段开头有总览句：「{head}」；生成类新稿情节段直接从镜头标题开始，时长与镜数由镜头标题表达，"
                             "身份与数量写进主体段，其余控制写进它发生的那一拍，确认是重复就删掉")
-    ap09 = antip["code_rows"].get("AP09") if antip else None   # 白模命令区缺一致性句：触发在代码里，为什么、证据、改成从表里读
-    if a.mode == "白模" and ap09 and not WB_CONSISTENCY_RE.search(overview):
-        _ap_add(ap09, ["命令区缺一致性句"], None,
-                f"反模式 AP09（{ap_label(ap09)}）：命令区没有「严格保持」「切点前后状态一致」「角色一致性」任一句；"
+    if fmt == "参考句序" and a.mode == "白模":
+        # 保留台词内换行，镜头标题的行号才与正文一致。
+        sequence_text = DIALOGUE_RE.sub(lambda m: "\n" * m.group().count("\n"), text)
+        warnings.extend(whitebox_sequence_warnings(sequence_text, heads))
+    ap09 = antip["code_rows"].get("AP09") if antip else None   # 白模全文缺一致性句：触发在代码里，为什么、证据、改成从表里读
+    if a.mode == "白模" and ap09 and not WB_CONSISTENCY_RE.search(scan_text):
+        _ap_add(ap09, ["全文缺一致性句"], None,
+                f"反模式 AP09（{ap_label(ap09)}）：全文没有识别到一致性句（如「严格保持」「切点前后状态一致」「保持角色一致性」）；"
                 f"{ap09['why']}；改成：{ap09['fix']}")
     command_location = "概述段" if not structural and re.search(r"^\s*概述[：:]", text, re.M) else command_zone
     # 四段（含继承）必填句一律在命令区；其它继承旧壳两处都接受（按父稿）。
@@ -2025,7 +2119,7 @@ def main():
         closing_kind = "new"
     elif inherit_format and CLOSING_OLD_RE.search(baseline_text or ""):
         closing_kind = "old"
-    elif fmt == "四段":
+    elif fmt in ("四段", "参考句序"):
         closing_kind = "new"
     elif fmt in ("五段", "六段"):
         closing_kind = "old"
@@ -2081,18 +2175,18 @@ def main():
         used[key]["at" if m.group(1) else "plain"] += 1
     if structural:
         check_structure(lines, structure, heads, used, errors, warnings, checked)
-    elif used and first_head is not None and FIELD_HEAD_STYLE not in styles:
+    elif used and first_head is not None and FIELD_HEAD_STYLE not in styles and fmt != "参考句序":
         late = sorted(k for k, v in used.items() if v["first_line"] > first_head)
         if late:
             errors.append(f"这些素材第一次出现在第一个镜头标题之后，素材映射应前置：{late}")
     # 提示词里不写 @（即梦软件里粘贴后再 @ 出来）；继承模式按父稿：父稿用 @ 就不提醒
     at_used = sorted(k for k, v in used.items() if v["at"])
     baseline_has_at = bool(re.search(r"@(?:图片|视频|音频|图)\s?\d", baseline_text or ""))
-    if at_used and (fmt == "四段" or structural or inherit_format) and not baseline_has_at:
+    if at_used and (fmt in ("四段", "参考句序") or structural or inherit_format) and not baseline_has_at:
         warnings.append(f"新稿不写 @（软件里再 @），写 图N / 视频N / 音频N：{at_used}")
     # 四段稿统一写 图N / 视频N（seedance-format 第 2 节）：不带 @ 的“图片N / 视频片段N”提醒一次；继承模式父稿也这样写就不提醒
     long_form = list(dict.fromkeys(re.sub(r"\s", "", m.group(0)) for m in LONG_LABEL_RE.finditer(text)))
-    if long_form and (fmt == "四段" or structural or inherit_format) and not LONG_LABEL_RE.search(baseline_text or ""):
+    if long_form and (fmt in ("四段", "参考句序") or structural or inherit_format) and not LONG_LABEL_RE.search(baseline_text or ""):
         warnings.append(f"新稿素材统一写 图N / 视频N / 音频N：{''.join(f'「{x}」' for x in long_form[:5])}"
                         f"（不写“图片N”“视频片段N”；seedance-format 第 2 节）")
     if a.labels:
@@ -2272,7 +2366,7 @@ def main():
 
     # --- 每镜摄影运动、弱运镜与动作密度（提醒）---
     # 命令区写了参考视频N的运镜 / 白模 / 沿用视频N的镜头时，摄影由参考片承担，不报“未识别到摄影运动”
-    cam_from_ref = bool(re.search(r"参考@?视频\s?\d+的[^。；;\n]*(?:运镜|镜头|切镜)|白模|粗模|沿用@?视频\s?\d+的镜头", overview))
+    cam_from_ref = (fmt == "参考句序" and bool(CAMERA_REFERENCE_RE.search(overview))) or bool(re.search(r"参考@?视频\s?\d+的[^。；;\n]*(?:运镜|镜头|切镜)|白模|粗模|沿用@?视频\s?\d+的镜头", overview))
     # 压缩审校（成文主规则第 5 条）的虚词与密度提醒：改稿时和父稿逐字相同的镜头不报（压缩只用于本轮获准改写的部分）
     parent_shots = {shot_key(bh): norm_shot(bbody) for bh, bbody, _bt in baseline_blocks} if revision else {}
     compress_drop = sorted(set(a.lock) | set(exc), key=len, reverse=True)   # 锁定文字与点名的否定句：不数虚词、不扫复读
@@ -2603,7 +2697,7 @@ def main():
     # --- 否定句：结构式【严禁】按行、其余逐句；四段全文逐句；五 / 六段与未知旧外壳用结尾段预算 ---
     neg = 0
     neg_note = f"自写否定计数 {neg} 条"
-    if fmt == "四段" or structural:
+    if fmt in ("四段", "参考句序") or structural:
         outside_bans = "\n".join(line if i not in ban_rows else "" for i, line in enumerate(lines)) if structural else text
         found = negative_sentences(outside_bans, closing_re, a.lock)
         named = [s for s in found if s.rstrip("。；;") in exc]
