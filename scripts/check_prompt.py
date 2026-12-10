@@ -1810,7 +1810,7 @@ def main():
     if a.mode == "白模":
         checked.append("白模模式：命令区总览句不报")
         checked.append("白模模式：朝向方位词、跟拍位移证据、摄影运动三条不报")
-    # 即梦提示词上限 15000 字符（seedance-format 第 7 节），超过提交不了
+    # 本脚本按 15000 字符检查；即梦界面上限在 2026-12-10 的公开资料中没核到（见 seedance-format 第 7 节）。
     if len(text) > PROMPT_CHAR_LIMIT:
         errors.append(f"正文 {len(text)} 字符，超过即梦提示词上限 {PROMPT_CHAR_LIMIT} 字符（seedance-format 第 7 节）；"
                       f"删掉重复与不承重的句子，或拆成两次生成")

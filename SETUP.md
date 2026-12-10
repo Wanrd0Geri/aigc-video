@@ -90,7 +90,7 @@ T=$(mktemp -d); printf '{"transcript_path":null,"last_assistant_message":"好的
 
 - 改了任何文件、或用 `scripts/log_lesson.py` 写了经验后，用户说推再跑：`bash ~/Documents/Codex/aigc-video/scripts/sync.sh 备注`。
 - 开始用之前想拿到另一台电脑的改动：跑 `bash ~/Documents/Codex/aigc-video/scripts/sync.sh --pull`（只拉不推；本机有未提交改动时会先列出来让你决定）。
-- Windows：用户说推时改跑 `powershell -ExecutionPolicy Bypass -File "$HOME\Documents\Codex\skills-setup\sync.ps1" "一句备注"`，它对每个 skill 先提交本地改动再拉再推，没有只拉不推的模式。
+- Windows：只推本仓库或同步全部共用 skill 时，按第 0 节「同步动作」选对应命令。
 - 这台电脑连 GitHub 需要代理的话，把代理地址写进 `~/.aigc-video-proxy`（一行，填写当前电脑的实际代理地址），`sync.sh` 会自动使用；不需要代理就不建这个文件。
 - 拉取时报冲突：只会发生在两台电脑改了同一行。经验库冲突时保留双方条目、编号只递增（可用 `scripts/merge_lessons.py` 按编号合并），改完 `git add -A && git rebase --continue` 再 `git push`。不要用 `--force`。（merge_lessons.py 退出码 3 = 有同编号不同内容的条目待人工裁定，合并没算完）
 

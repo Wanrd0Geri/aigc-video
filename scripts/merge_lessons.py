@@ -8,7 +8,9 @@ merge_lessons.py — 把另一份经验库（通常是安装位）里的新条�
       --into /path/to/candidate/references/lessons/seedance-2.5.md [--dry-run]
 
 规则：--from 里有、--into 里没有的 L 编号 → 置信度写成"未试（合并待审）"追加到 --into 末尾；
-      两边都有但内容不同的编号 → 不动，打印出来由人判断（候选版可能有意改写了那条）。
+      目标行与来源原文或本次会写的待审行完全相同 → 跳过；同编号其他内容保留目标，列为冲突。
+      有新增才拿 log_lesson 的同一把锁，锁内重读主库和归档，复核全部来源编号后统计、写入。
+      等锁期间出现的同编号异文也计入冲突，并在 stderr 提示。
       来源里只要有条目的主题列缺合法 `分类/主题` 前缀 → 整次合并拒绝，退出码 1，列出违规编号；
       不静默接受，先去来源里把前缀补上再合。
 输出（stdout）四行：`新增 N 条：[...]`／`相同 N 条`／`冲突 N 条（同编号不同内容，未裁定，保留目标）：[...]`／
@@ -63,23 +65,27 @@ def main():
     if bad:
         sys.exit("来源经验库有条目的主题列不合法，拒绝合并（先在来源里补成 `分类/主题` 再合）：\n  "
                  + "\n  ".join(bad) + "\n" + cats_hint())
-    new = [k for k in sorted(se) if k not in de]
-    same = [k for k in sorted(se) if k in de and se[k] == de[k]]
-    diff = [k for k in sorted(se) if k in de and se[k] != de[k]]
-    print(f"新增 {len(new)} 条：{new}")
-    print(f"相同 {len(same)} 条")
-    print(f"冲突 {len(diff)} 条（同编号不同内容，未裁定，保留目标）：{diff}")
-    pending = []
-    for k in new:
-        parts = se[k].split(" | ")
-        if len(parts) != 9:
-            raise ValueError(f"{k} 不是九字段条目，未写入；先人工核对")
+    pending = {}
+    for k, source_line in sorted(se.items()):
+        parts = source_line.split(" | ")
         parts[8] = f"{parts[8]}（原标：{parts[7]}）"
         parts[7] = "未试（合并待审）"
-        pending.append(" | ".join(parts))
-    if a.dry_run:
-        print("dry-run：未写入")
-    elif pending:
+        pending[k] = " | ".join(parts)
+
+    def classify(target):
+        new, same, diff = [], [], []
+        for k, pending_line in pending.items():
+            if k not in target:
+                new.append(k)
+            elif target[k] in (se[k], pending_line):
+                same.append(k)
+            else:
+                diff.append(k)
+        return new, same, diff
+
+    new, same, diff = classify(de)
+    written = 0
+    if new and not a.dry_run:
         from log_lesson import exclusive_lock
 
         path = os.path.abspath(dst_path)
@@ -96,20 +102,15 @@ def main():
                     for k, v in entries(f.read()).items():
                         current.setdefault(k, v)
 
-            rows_to_append = {}
-            already_written = []
-            for k, line in zip(new, pending):
-                if k not in current:
-                    rows_to_append[k] = line
-                else:
-                    already_written.append(k)
-            # 锁内按开头统计的同一口径复核全部来源编号：等锁期间别处写入或改过的同编号条目也算冲突
-            concurrent_conflicts = [k for k in sorted(se) if k in current and k not in diff and current[k] != se[k]]
+            initial_new, initial_diff = new, diff
+            new, same, diff = classify(current)
+            already_written = [k for k in initial_new if k in current]
+            concurrent_conflicts = sorted(set(diff) - set(initial_diff))
             if already_written or concurrent_conflicts:
-                diff.extend(concurrent_conflicts)
                 print(f"锁内重读：{len(already_written)} 条在统计后已由别处写入，不再追加：{already_written}"
                       f"；锁内发现的冲突编号：{concurrent_conflicts}", file=sys.stderr)
 
+            rows_to_append = {k: pending[k] for k in new}
             if rows_to_append:
                 if SECTION not in dst:
                     dst = dst.rstrip("\n") + f"\n\n{SECTION}\n\n"
@@ -129,11 +130,13 @@ def main():
                 if missing:
                     print(f"合并后核对失败：主库缺少编号 {sorted(missing)}，请人工核对。", file=sys.stderr)
                     sys.exit(1)
-        print(f"本次写入 {len(rows_to_append)} 条")
+        written = len(rows_to_append)
         if rows_to_append:
             print(f'提醒：主库已更新，请用 build_lessons_index.py --file "{os.path.abspath(dst_path)}" 重建同目录 index.md，再运行 lint_lessons.py。', file=sys.stderr)
-    else:
-        print("本次写入 0 条")
+    print(f"新增 {len(new)} 条：{new}")
+    print(f"相同 {len(same)} 条")
+    print(f"冲突 {len(diff)} 条（同编号不同内容，未裁定，保留目标）：{diff}")
+    print("dry-run：未写入" if a.dry_run else f"本次写入 {written} 条")
     if diff:   # 有同编号不同内容：新增已照常处理，但合并没算完，退出码 3 留给人工裁定
         sys.exit(3)
 

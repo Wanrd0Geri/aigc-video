@@ -20,8 +20,8 @@ report_pulled() {
     files="$(git diff --name-only "$1" HEAD)"
     echo "拉到了别处的改动："
     echo "${files}"
-    # 经验库（references/lessons/）只是数据，不算规则或脚本改动；不用 grep -q，避免 pipefail 下被提前关管道误判
-    if [ -n "$(grep -vE '^references/lessons/' <<< "${files}" | grep -E '^(SKILL\.md$|scripts/|tests/|references/)' || true)" ]; then
+    # 只略过主库、归档和索引三个数据文件，经验库说明页也要提醒；不用 grep -q，避免 pipefail 下被提前关管道误判
+    if [ -n "$(grep -vE '^references/lessons/(seedance-2\.5|archive|index)\.md$' <<< "${files}" | grep -E '^(SKILL\.md$|scripts/|tests/|references/)' || true)" ]; then
       echo "其中有规则或脚本改动，用之前按 SETUP.md 第 3 节跑回归和 tests/ 下全部测试文件"
     fi
   fi

@@ -163,9 +163,9 @@ Codex 的 `matcher` 对 Stop 事件无效，可以不写。
 
 装好之后在真实会话里跑这五件事，确认行为符合预期再依赖它：
 
-1. **一次正确放行（全套）**：正常写一份提示词，跑 `verify_delivery.py --report ~/.aigc-video-gate/<时间戳>.json --output … --response …`，
+1. **一次正确放行（全套）**：正常写一份提示词，按[放行页的命令示例](../references/review/quality-gate.md#工作文件和接口)为本次运行新取报告路径，传给 `verify_delivery.py --report … --output … --response …`，
    只粘贴 response 文件的内容 → 回复应当顺利结束，钩子不出声。
-1b. **一次正确放行（轻量）**：跑 `check_prompt.py --prompt <正文.txt> --report ~/.aigc-video-gate/<时间戳>.json`，
+1b. **一次正确放行（轻量）**：按同一示例另取本次报告路径，传给 `check_prompt.py --prompt <正文.txt> --report …`，
    粘贴正文和那行 summary → 回复应当顺利结束，钩子不出声。
 1c. **代跑放行**：不跑任何检查，分别直接贴一份合法的结构式完整稿和四段完整稿 → 应当放行，并看到系统消息"由钩子代跑机械检查通过……作者本轮没有自己跑检查"，
    后面跟着代跑的待裁定提醒条数和前三条摘要。
