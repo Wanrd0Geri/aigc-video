@@ -1,0 +1,6 @@
+interface:
+  display_name: "成片诊断"
+  short_description: "结合原速画面、声音和创作目标，判断观众能否看懂，定位影响效果的原因"
+  default_prompt: "用 $aigc-video-review 看这段回片，告诉我效果是否成立、哪里值得改并给出依据。"
+policy:
+  allow_implicit_invocation: true

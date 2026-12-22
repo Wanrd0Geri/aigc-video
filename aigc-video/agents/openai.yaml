@@ -1,0 +1,6 @@
+interface:
+  display_name: "视频创作"
+  short_description: "设计文戏、打戏和镜头衔接，写改通用视频提示词，按目标模型交稿"
+  default_prompt: "用 $aigc-video 依据这段戏和已定素材，设计镜头并给我能直接用的完整视频提示词。"
+policy:
+  allow_implicit_invocation: true
