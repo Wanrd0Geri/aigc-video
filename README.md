@@ -121,7 +121,10 @@ foreach ($d in "$HOME\.claude\skills", "$HOME\.codex\skills") {
 }
 ```
 
-**更新**：`git pull`。从 v1.5 或更早的版本升上来，要再跑一次 `install.sh`，因为入口从仓库根目录挪进了子文件夹。
+**更新**：`git pull`。从 v1.5 或更早的版本升上来，多做两步，顺序不能反：
+
+1. 接过收尾挂钩的，**先关掉再 `git pull`**：备份后，从 `~/.claude/settings.json` 删掉含 `stop_gate.py` 的那一条，从 `~/.codex/hooks.json` 删掉含 `codex_stop_adapter.py` 的那一条，别的不动。它指着旧位置的文件，文件挪走后会报错，每次回完话都可能被拦一下。
+2. 拉完再跑一次 `install.sh`，因为入口从仓库根目录挪进了子文件夹。Windows 先把旧的目录联接搬走，再照上面那段重挂。
 
 **收尾挂钩默认不接**。交稿时已经核对过，`hooks/` 里的代码只供离线核查。切换和退回的细节见 [setup.md](aigc-video/references/setup.md)。
 
