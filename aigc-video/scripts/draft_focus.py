@@ -212,16 +212,18 @@ def revisit(plan, draft, pairs=()):
 
 def apply(plan, full, report, checked, *, origin=None):
     """新增条件只提示一次。回查与本版候选、落点和来源相绑定，不在交付正文里加字。"""
-    if report["errors"] or plan["task"] not in ("新稿","改稿"):
+    writing = plan["task"] in ("新稿","改稿")
+    if report["errors"] or not (writing or plan["task"]=="操作" and plan["facts"].get("speaker")):
         return
     text = full.decode("utf-8-sig")
     additions = trace(plan,text,report.get("at",()))
     current = story_links.effective(plan,report)
     additions.extend(continuity.review(origin or plan,current,text))
-    pairs = compare_actions(current,text)
-    if pairs:
-        report["action_pairs"] = pairs
-    report["revisit"] = revisit(current,text,pairs)
+    if writing:
+        pairs = compare_actions(current,text)
+        if pairs:
+            report["action_pairs"] = pairs
+        report["revisit"] = revisit(current,text,pairs)
     report["offered"] = plan.get("offered",{})
     report["draft_focus"] = additions
     if not any(x["check"] for x in additions):

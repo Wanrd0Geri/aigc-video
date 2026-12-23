@@ -197,6 +197,82 @@ class Common(unittest.TestCase):
         self.tool("finish","新意","--prompt",bad)
         self.tool("verify","甲")
 
+    def test_new_dialogue_boundaries(self):
+        self.tool("start","整句","--text","两句原话按序说","--quote","开门。","--quote","好。","--speaker","1:店员")
+        good="镜头1：路人说“不开门。”店员说“开门。”顾客说“好。”"
+        for i,body in enumerate((good.replace("“开门。”","“别开门。”"),
+                                 good.replace("“开门。”","“开门。快！”"),
+                                 good+"顾客说“好。”",good.replace("店员说“开门。”","")+"店员说“开门。”")):
+            r=self.tool("finish","整句","--prompt",self.draft(f"错句{i}.txt",body),"--preview",ok=False)
+            self.assertIn("原话",r)
+        self.tool("finish","整句","--prompt",self.draft("整句.txt",good+"字幕：“好。”"))
+        self.tool("verify","整句")
+        self.tool("start","混写","--text","原话说两次","--quote","好。","--quote","好。")
+        mixed=self.draft("混写.txt","镜头1：店员说“好。”顾客说，好。")
+        self.assertIn("人工核对整句",self.tool("finish","混写","--prompt",mixed,"--preview"))
+
+    def test_operation_speaker(self):
+        self.tool("start","操作原话","--task","操作","--target","百炼 HappyWan","--text","保留门卫对白",
+                  "--quote","到了。","--speaker","1:门卫")
+        args=("finish","操作原话","--prompt")
+        other=self.draft("他人.txt","镜头1：来客说「到了。」")
+        self.assertIn("发声人",self.tool(*args,other,"--preview",ok=False))
+        effect=self.draft("音效.txt","镜头1：门卫：{到了。}")
+        self.assertIn("原话",self.tool(*args,effect,"--preview",ok=False))
+        self.tool(*args,self.draft("本人.txt","镜头1：门卫说「<换气>到了。」{门响}"))
+
+    def test_reference_windows(self):
+        self.tool("start","逐镜对照","--text","按交接卡拍两镜","--target","LibTV HappyWan",
+                  "--mode","白模","--total","8","--timeline","--shot-seconds","3,5")
+        for cut in (5,3):
+            f=self.draft(f"对照{cut}.txt",f"镜头1（0-{cut}秒）：门开。源片区间12-20秒。\n镜头2（{cut}-8秒）：门关。")
+            msg=self.tool("finish","逐镜对照","--prompt",f,ok=cut==3)
+            if cut==5:
+                self.assertIn("交接卡",msg)
+                self.assertFalse((self.records/"稿件/逐镜对照.txt").exists())
+        self.tool("verify","逐镜对照")
+
+    def test_mention_or_speech(self):
+        self.tool("start","引述","--text","师弟只喊一次，她听清才变招","--quote","师姐。","--speaker","1:师弟")
+        def check(name,body,ok=True):
+            return self.tool("finish","引述","--preview","--prompt",self.draft(name,body),ok=ok)
+        line="镜头1：师弟喊“师姐。”"
+        check("听者",line+"\n镜头2：她听清“师姐。”才变招。")
+        check("总述","声音：对白“师姐。”\n"+line)
+        check("信上","镜头1：信上写：“师姐。”师弟喊“师姐。”")
+        self.assertIn("原话",check("多喊",line+"他又喊“师姐。”",False))
+        self.assertIn("发声人",check("他人","声音：对白“师姐。”\n镜头1：旅客喊“师姐。”",False))
+        check("信上引用",line+"画面下方浮现白字“师姐。”")
+
+    def test_added_quote(self):
+        p=self.draft("无对白","镜头1：她推门。")
+        self.tool("start","新台词","--parent",p,"--text","加原话","--voice-authorized","--quote","多谢。")
+        for s in ("不多谢。","多谢。等我。","多谢。"):
+            f=self.draft("加词"+s,"镜头1：她推门说“"+s+"”")
+            self.tool("finish","新台词","--prompt",f,"--preview",ok=s=="多谢。")
+
+    def test_untouched_bailian(self):
+        for mark in ('{到了。}','"到了。"'):
+            name="旧音效" if mark[0]=="{" else "旧字幕"
+            p=self.draft(name+"底","镜头1：门开。\n镜头2：门卫说"+mark)
+            self.tool("start",name,"--parent",p,"--target","百炼 HappyWan","--quote","到了。",
+                      "--text","只改开门","--shots","1","--partial")
+            s=self.tool("finish",name,"--prompt",self.draft(name+"改","镜头1：门慢慢打开。"))
+            self.assertIn("百炼",s)
+            self.assertTrue((self.records/"任务"/name/"合回.txt").read_text(encoding="utf8").endswith(mark))
+
+    def test_whitebox_ceil(self):
+        for name,mode,cut,total,ok in (("进位","白模",4,9,True),("少算","白模",4,8,False),
+                                       ("对调","白模",5,9,False),("精确","白模",3.96,8,True),
+                                       ("非白模","默认",4,9,False)):
+            self.tool("start",name,"--text","两镜按卡片","--mode",mode,"--total",str(total),
+                      "--timeline","--shot-seconds","3.96,4.04")
+            f=self.draft(name+"稿",f"镜头1（0-{cut}秒）：门开。\n镜头2（{cut}-{total}秒）：门关。")
+            self.tool("finish",name,"--prompt",f,"--preview",ok=ok)
+        self.tool("start","源片区间","--text","只参考素材片段","--shot-seconds","3,5","--labels","视频1")
+        f=self.draft("源片范围","镜头1（12-20秒）：照视频1这一段走。\n镜头2（30-33秒）：照视频1这一段走。")
+        self.assertIn("源片区间",self.tool("finish","源片区间","--prompt",f,"--preview"))
+
     def test_voice_and_motion(self):
         a="镜头1：店员说“等等。”他放下杯子。"
         b="镜头2：顾客说“等等。”店员停手。门又合上。"

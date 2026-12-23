@@ -36,10 +36,10 @@ HEADER = re.compile(r"^" + SECONDS + r"[ \t，,、｜|/。]*(?=(?:\d{1,2}\s*[:�
 CLOCK_WINDOW = re.compile(r"[（(【]\s*(\d+)[：:]([0-5]\d(?:\.\d+)?)\s*[-~—–至到]\s*"
                           r"(\d+)[：:]([0-5]\d(?:\.\d+)?)\s*[)）】]")
 
-def budget_window(head):
-    """只认标准标题中标明单位的秒数或分秒。不猜段内相对时间、素材区间或镜头编号。"""
+def budget_window(head,*,timeline=False):
+    """只读标题里的排稿时间。明确要求连续排稿时，也认省略单位的秒数。"""
     m = TIMING.search(head)
-    if m and re.search(r"秒|s",m[0]):
+    if m and (timeline or re.search(r"秒|s",m[0])):
         return m[0],float(m[1]),float(m[2])
     m = CLOCK_WINDOW.search(head)
     if m:
@@ -216,9 +216,15 @@ def check(a, *, reorder=None):
         errors.append("总时长声明不一致或非正")
     windows=[TIMING.search(m['head'])for m in shots]
     # 总时长与每镜连续是两种约束。只检查镜头标题的排稿秒数，不取正文内的素材时码。
-    if not a.timeline and totals and a.task not in ("编辑","延长","衔接"):
+    budgets = [budget_window(m["head"],timeline=a.timeline) for m in shots]
+    if not a.timeline and a.task in ("编辑","延长","衔接"):
+        budgets = []
+    if (not a.timeline and not totals and a.shot_seconds and budgets and budgets[0] and budgets[0][1]>0
+            and re.search(r"源片|素材|视频\s*\d",shots[0]["body"])):
+        warnings.append("标题可能是源片区间，按交接卡人工核对排稿时间")
+        budgets = []
+    if not a.timeline and totals and budgets:
         cap = min(totals)
-        budgets = [budget_window(m["head"]) for m in shots]
         for n,span in zip(ids,budgets):
             if span:
                 label,start,stop=span
@@ -230,6 +236,16 @@ def check(a, *, reorder=None):
         seconds=reference_plan.durations(a.shot_seconds)
         if ids and len(seconds)!=len(ids):
             errors.append("每镜秒数与可识别的镜头数不符，核交接卡与镜序")
+        elif budgets:
+            # 白模卡记精确值。由文字分配整秒时，各镜向上取整，不能给所有镜头放宽一秒。
+            rounded = getattr(a,"mode",None)=="白模" and all(
+                span and span[1].is_integer() and span[2].is_integer() for span in budgets)
+            for n,span,seconds_on_card in zip(ids,budgets,seconds):
+                if not span:
+                    continue
+                expected = math.ceil(seconds_on_card) if rounded else seconds_on_card
+                if abs(span[2]-span[1]-expected)>0.005:
+                    errors.append(f"镜头 {n} 排稿时间窗 {span[0]} 与交接卡不符，应为 {expected:g} 秒")
         if totals and sum(seconds)>min(totals)+max(0.0001,0.005*len(seconds)):
             errors.append("交接卡各镜秒数合计超出全片时长，核单位和镜序")
         if not ids:
@@ -255,17 +271,42 @@ def check(a, *, reorder=None):
             errors.append(f"缺少逐字锁或次数不足　{text}")
     if required:
         checked.append("逐字内容及最低出现次数")
-    order=0
-    speech = platform_rules.speech_text(full,a.platform)
-    for q in a.quote or []:
-        if not q.strip():
-            raise ValueError("台词不能为空")
-        pos=speech.find(q,order)
-        if pos==-1:
-            errors.append("原话缺失或次序不符　"+q)
-        else:
-            order=pos+len(q)
     if a.quote:
+        if any(not q.strip() for q in a.quote):
+            raise ValueError("台词不能为空")
+        speech = platform_rules.speech_text(full,a.platform)
+        counts = collections.Counter(a.quote)
+        whole = set(counts) if before is None else ()
+        if before is not None and a.voice_authorized:
+            whole = getattr(a,"current_quotes",a.quote)
+        bailian = platform_rules.profile(a.platform)[0]=="百炼"
+        kept = collections.Counter()
+        if bailian and a.edit and previous==a.platform:
+            # 只豁免合回时原样保留、原本就有发声线索的旧标记，不拿音效或字幕抵台词。
+            for n,i in view.shots.items():
+                if n not in view.edit:
+                    kept.update(w for m,k,w in platform_rules.quoted(view.raw[i],"wan")
+                                if k=="voice" and m[0][0] in '{"')
+        for q,pos,hits,spoken in platform_rules.quote_positions(speech,a.quote,whole=whole):
+            if pos<0:
+                marks = ("{"+q+"}",'"'+q+'"')
+                if bailian and not hits and any(mark in full for mark in marks):
+                    msg = f"百炼原话「{q}」应放在「」内，花括号标音效，英文双引号标字幕"
+                    if kept[q] and q not in whole:
+                        kept[q]-=1
+                        warnings.append("授权外保留旧标记，投放前核对。"+msg)
+                    else:
+                        errors.append(msg)
+                else:
+                    errors.append("原话缺失、整句有变或次序不符　"+q)
+            elif q in whole and q in counts:
+                expected=counts.pop(q)
+                if spoken>expected:
+                    errors.append(f"原话「{q}」登记 {expected} 次，辨认出 {spoken} 次发声")
+                elif hits>expected:
+                    warnings.append(f"原话「{q}」另有引用，核是否重复发声")
+                elif hits<expected:
+                    warnings.append(f"原话「{q}」未全部识别为独立引语，人工核对整句、次数与发声人")
         checked.append("原话在文字中的顺序，发声归属另核")
         if before is not None and not a.voice_authorized:
             for q in dict.fromkeys(a.quote):
@@ -345,6 +386,10 @@ def strict_review(report, a):
     payload={k:report[k] for k in ("checked_sha256","delivered_sha256","evidence","platform","task","warnings","errors")}
     payload["requirements_sha256"]=sha(brief)
     payload["conditions"]={k:v for k,v in vars(a).items()if k in ("labels","edit","lock","quote","order","goal","at","shots","total","timeline","replace","partial","voice_authorized")}
+    if a.shot_seconds:
+        payload["conditions"]["shot_seconds"]=a.shot_seconds
+        if getattr(a,"mode",None)=="白模":
+            payload["conditions"]["mode"]="白模"
     binding=sha(json.dumps(payload,ensure_ascii=False,sort_keys=True))
     report.update(binding=binding,requirements_sha256=sha(brief))
     if not (a.review or a.independent):

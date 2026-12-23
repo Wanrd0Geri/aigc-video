@@ -51,8 +51,8 @@ def sound_style(target):
 
 BRACES = re.compile(r"\{([^{}\n]*)\}")
 QUOTES = re.compile(r'\{([^{}\n]*)\}|「([^「」\n]*)」|“([^“”\n]*)”|『([^『』\n]*)』|‘([^‘’\n]*)’|"([^"\n]*)"')
-SPEECH = re.compile(r"(?:说(?:道|出)?|喊(?:道|出)?|问(?:道)?|答(?:道)?|开口|嘀咕|念|道|台词|低语|旁白|画外音|对白|耳语|吼|叫|唱|呢喃|轻声|低声|高声|OS|VO)[：:\s]*$",re.I)
-TEXT = re.compile(r"(?:字幕|标题|标牌|招牌|字样|字卡|文字|写着|写有|印着|贴着|刻着|屏显|对白框)[：:\s]*$")
+SPEECH = re.compile(r"(?:说(?:道|出)?|喊(?:道|出)?|问(?:道)?|答(?:道)?|[回说喊应]了?一[句声]|重复|开口|嘀咕|念|道|台词|低语|旁白|画外音|对白|耳语|吼|叫|唱|呢喃|轻声|低声|高声|OS|VO)[：:\s]*$",re.I)
+TEXT = re.compile(r"(?:字幕|标题|标牌|招牌|字样|字卡|文字|白字|写着|写有|上写|印着|贴着|刻着|屏显|对白框)[：:\s]*$")
 
 def quoted(text,style):
     """区分原话、引文与标记。外面的表演词不参与逐字比较。"""
@@ -141,14 +141,45 @@ def for_search(text,target):
 def speech_views(text,target):
     """查找时排除字幕和举字。另留等长的可读文字，回看时照引原文。"""
     display,lookup,offset = [],[],0
+    bailian = profile(target)[0]=="百炼"
     for m,kind,word in quoted(text,sound_style(target)):
         gap = text[offset:m.start()]
         entry = m[0][0]+word+m[0][-1]
         display.extend((gap,entry))
-        lookup.extend((gap,"\0"*len(entry) if kind in ("text","sound") else entry))
+        skip = kind in ("text","sound") or (bailian and m[0][0] in '{"')
+        lookup.extend((gap,"\0"*len(entry) if skip else entry))
         offset = m.end()
     return "".join(display)+text[offset:],"".join(lookup)+text[offset:]
 
 
 def speech_text(text,target):
     return speech_views(text,target)[1]
+
+
+def quote_positions(lookup,quotes,*,whole=()):
+    """原话和发声人共用位置。重引原句时，优先定位镜内确有发声线索的那一次。"""
+    spans,spoken = {},{}
+    first = re.search(r"(?m)^[ \t]*(?:镜头[ \t]*\d|第[ \t]*\d+镜)",lookup)
+    def hide(m):
+        word,pos = m[m.lastindex],m.start()+1
+        spans.setdefault(word,[]).append(pos)
+        lead = lookup[max(0,m.start()-60):m.start()].rsplit("\n",1)[-1].rstrip()
+        repeated = lookup.startswith(m[0],m.end()) or lookup.endswith(m[0],0,m.start())
+        if (not first or pos>first.start()) and (SPEECH.search(lead) or lead.endswith(("：",":")) or repeated):
+            spoken.setdefault(word,[]).append(pos)
+        return "\0"*len(m[0])
+    plain = QUOTES.sub(hide,lookup)
+    offset = 0
+    for q in quotes:
+        hits,voices = spans.get(q,()),spoken.get(q,())
+        need = quotes.count(q)
+        positions = voices if len(voices)>=need else hits
+        pos = next((i for i in positions if i>=offset),-1)
+        if len(hits)<need:
+            # 同一句有时带引号、有时不带。只在独立引语不足时按原序补找。
+            alt = (plain if q in whole or hits else lookup).find(q,offset)
+            if alt>=0 and (pos<0 or alt<pos):
+                pos = alt
+        yield q,pos,len(hits),len(voices)
+        if pos>=0:
+            offset = pos+len(q)

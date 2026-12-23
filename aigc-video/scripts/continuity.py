@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from scene import HEAD, lines
-from platform_rules import voice_pair, speech_views
+from platform_rules import voice_pair, speech_views, quote_positions
 import shot_targets, story_links
 
 
@@ -112,12 +112,10 @@ def check_order(value, old, full, timing):
     return errors
 
 
-def heard(text,quotes,target=None):
+def heard(text,quotes,target=None,*,whole=False):
     """保留引语前的发声线索，避免把前一句台词或人名当成本句主语。"""
     text,lookup = speech_views(text,target)
-    position = 0
-    for q in quotes:
-        start = lookup.find(q,position)
+    for _,start,_,_ in quote_positions(lookup,quotes,whole=quotes if whole else ()):
         if start < 0:
             yield None
             continue
@@ -127,7 +125,6 @@ def heard(text,quotes,target=None):
         # “把‘等’字拖长”里的重音仍属同一人。其他引语后重新看谁接话。
         lead = re.split(r'[。？！?!；;}]|[”」』](?![这那]?(?:[一二两三四五几\d]?个)?[字词])',body)[-1].strip(' \t:：{「“『"')[-160:]
         yield int(match["num"]) if match else None,lead
-        position = start+len(q)
 
 
 def alert(tag,why,shots):
@@ -180,7 +177,7 @@ def review(plan,current,text):
     supplied = {int(re.split("[:：]",spec)[0]) for j,spec in enumerate(facts.get("speaker",()))
                 if j in plan.get("current",{}).get("speaker",())}
     previous = list(heard(old,quotes,previous_target))
-    for i,(q,pair) in enumerate(zip(quotes,heard(text,quotes,target)),1):
+    for i,(q,pair) in enumerate(zip(quotes,heard(text,quotes,target,whole=not before)),1):
         if not pair:
             continue
         n,lead = pair

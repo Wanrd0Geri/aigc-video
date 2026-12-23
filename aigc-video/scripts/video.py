@@ -614,6 +614,8 @@ def evaluate(job, plan, a):
         if k in facts:
             setattr(params, k, Path(facts[k]) if k in ("asks","avoid") else facts[k])
     params.shot_seconds = facts.get("shot_seconds")
+    params.mode = facts.get("mode")
+    params.current_quotes = current_facts(plan,"quote")
     params.shots, params.edit = facts.get("count"), once.get("shots")
     params.partial = once.get("partial", False)
     params.voice_authorized = once.get("voice_authorized", False)
