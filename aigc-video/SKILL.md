@@ -26,7 +26,7 @@ description: 按观感提拍法，设计分镜、表演、打斗、运镜和特�
 - 已定观感用 `--goal "2-5:观众先认出他"`，镜号可省。原话含标点用 `--quote`，片段用 `--lock`，`--speaker` 按原话编号。用户锁定唯一次序才用 `--order "4:原词甲>原词乙"`。按指定给 `--labels "图1,图2"`、`--target 可灵`。只调序用 `--reorder`，见[清单与严格审](references/delivery.md#随稿要求)。
 - 按[新稿](references/work.md#新稿)选写法，镜号方便局改。明确模板、旧稿和实际接口约束照留。白模与仅借摄影先核[职责与时长](references/delivery.md#参考交接)。
 - 建稿先看格式。明确镜数用 `--count` 数单行镜头标题，一镜也用“镜头1：”起笔。指定无镜号格式时保留原样，把镜数和时窗记入 `--goal` 逐项人工核，不设依赖标题的 `--count`、`--timeline`。已设约束不擅自撤。
-- 检索补述用 `--topic "后景的人听懂了但不露"`。核正文，漏处用 `scripts/read.py 抢话 后景反应` 或换说法查。
+- 补述关系用 `--topic "后景的人听懂了但不露"`。核返回的正文。漏了误会，单查 `scripts/read.py 先看错`。学招、两路争先、信号改变行动，可按需换成“现学现用”“追逃路线”“提醒起效”。其他漏处换说法查。
 - 按页尾续取，核镜号和条数。缺页用 `--page-bytes 6000` 重取。同轮原文完整可见才用 `--seen`。换人、压缩后用 `scripts/video.py show 版本名`。
 - 分开改会丢的联系，按实稿用 `--link` 随末页 `finish` 留在稿外。设计可换，已定效果保住。[重排与撤销](references/delivery.md#跨镜设计) · [换电脑](references/delivery.md#随项目接稿)。
 - 交 TXT 前用末页命令加 `--preview` 看变动和提醒。连读段首、概述与前后镜，若冲突指出具体句子和最小联改建议，未获准处保持原样。核完去掉该参数导出。无工具按[任务](references/work.md)、[方法](references/focus.md)、[交稿](references/delivery.md)相关段核，注明未验处。

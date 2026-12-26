@@ -81,3 +81,20 @@
 另做文戏、打戏和特效的独立写稿。三个写手都留下了关联，其中两人没有单列用户效果。后续可在交稿时补记。复演还发现旧拍法中的远景、声响和已排除的特效会引出本轮无关的方法。把联读和检索分开后，同底稿三题都能保留相关原镜，所给方法从 5、8、6 类回到 4、4、2 类。另用同招、远镜原话、否定与主动补查作对照。
 
 改稿文字盲读，首轮两位读者三题都推荐旧稿。换写手、调整取材后，对同一批旧稿，两题各有偏好，一题都推荐旧稿。不能由此断言新版写得更好，或归因给某一项变更。没有据此规定停顿、机位或特效拍法。
+
+## 从看见到会用
+2026-12-26。公开片例与研究，只供复核。下列主创自述能确认做过什么，不能单凭它们断定观众反应。例子和条件问法是跨场推导，未做视频单因素测试。
+- [Hitchcock 自述](https://www.bfi.org.uk/sight-and-sound/features/alfred-hitchcock-my-own-methods) 搜 carving knife、[编剧 Heisserer](https://www.vox.com/culture/2016/11/15/13625286/arrival-spoilers-script-interview) 搜 play fair with the audience，分别谈知情次序和按真相核反应。[Triet](https://www.filmcomment.com/interview-justine-triet-on-anatomy-of-a-fall/) 谈演员立场与开放结局。[Murch](https://filmsound.org/murch/stretching.htm) 搜 elevated train、mirrored and inverted，声画可错开。
+- [Bordwell 分析](https://www.davidbordwell.net/blog/2022/03/13/lau-kar-leung-the-dragon-still-dances/) 搜 lashing bamboo poles，技能换用途。[Villeneuve 讲解](https://www.vanityfair.com/video/watch/notes-on-a-scene-dune-part-two-director-denis-villenueve-breaks-down-a-scene) 搜 gap between his position，新手有偏差仍能过关。[Caro 等](https://www.vanityfair.com/video/watch/notes-on-a-scene-mulan-director-and-cast-break-down-a-scene) 搜 losing control，身手显露也可能危及伪装。[Hamilton 访谈](https://borisfx.com/blog/aotc/mission-impossible-dead-reckoning/) 搜 used it too broadly，原以为专属的音乐还给了别人。
+- [Loschky 等](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0142474) 实验三，无声交叉剪辑的前情影响预测，视线集中不保证同样理解。[Cao 等](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0308295) 图 3 与 [Szaszkó、Loebus](https://pmc.ncbi.nlm.nih.gov/articles/PMC12972553/) 摘要，情境可影响中性脸正负评价，不能推得精确动机。
+
+## 场面与剪接
+- [Sanz-Aznar 等](https://pmc.ncbi.nlm.nih.gov/articles/PMC10375706/) 第 3.3、4、5 节。四部影片片段中，按 30 度分组的机位变化未在这项事件相关电位分析中检出显著差别。另一种脑电分析有差异。未测主观流畅度，不据此判跳切。
+- [拍摄剧本转录](https://imsdb.com/scripts/Terminator-2-Judgement-Day.html) 场 47 至 47J，车宽由优势变障碍，非成片记录。[Evans](https://www.heroic-cinema.com/2012/08/interview-gareth-evans-the-raid/) 搜 injured partner、nearby doorways，护伤员与借门洞拍侧面。[Song](https://www.indiewire.com/news/general-news/celine-song-final-shot-past-lives-1234869433/) 搜 on the stoop，同路送别与独自回程。
+- [Magliano、Zacks](https://pmc.ncbi.nlm.nih.gov/articles/PMC3208769/) 用一部片测事件分界，动作断裂的影响大于单独换时空，没测审美。[Orloff](https://borisfx.com/blog/aotc/john-wick-4-with-editor-nathan-orloff/) 搜 punch, reaction, cut 和 cut on the land，既要动作完整也会考虑提前切。[Klein](https://www.motionpictures.org/2017/07/head-defenders-makeup-department-juggling-four-marvel-superheroes/) 搜 wound map，伤势随时间记录。[Lamprinos](https://www.provideocoalition.com/aotc-the-father/) 搜 different handle，熟悉处也可有意变化。
+
+## 交接和反馈
+- [August、Mazin](https://johnaugust.com/2019/scriptnotes-ep-399-notes-on-notes) 搜 this is where I got confused，区分感受与建议。[Lee](https://johnaugust.com/2014/scriptnotes-ep-128-frozen-with-jennifer-lee-transcript) 搜 I videotaped him，具体示范也可能承载笑点。[Blee](https://borisfx.com/blog/aotc/art-of-the-cut-the-wild-robot/) 搜 When does Roz learn、cheeky little grin，画面有标记仍有疑问，预演也要给表演留位置。
+- [Ducsay](https://borisfx.com/blog/aotc/bob-ducsay-discusses-editing-rian-johnsons-glass-onion-a-knives-out-mystery/) 搜 where it made sense to them，追问何时跟上，同改多项不能拆分贡献。[Baclesse、Nelson](https://borisfx.com/blog/aotc/art-of-the-cut-creed-iii/) 搜 more focused on his face，后面认不出可能需要早些交代。[声音设计师访谈](https://www.asoundeffect.com/a-quiet-place-sound/) 搜 family pickup truck，女孩关闭设备后全静。据此推，整段静音会抹掉这次突变。[Pew 问卷方法](https://www.pewresearch.org/writing-survey-questions/#question-order) 的 Question order 提醒选项能影响后答，移用到看片是建议。
+
+隔离文字回放中，六镜整段换写后原联系提示待对。未重标就局改第一镜，没有带出第六镜。按新意核回位置，撤旧设计并登记新联系，局改、单镜交稿、换目录接手与调序可复核。首轮六题换序盲读，出现走远路有理由却赶不到、只改这一镜却重演上一动作等情况。另六题轮换顺序，三道分镜只给原话时都漏了针对这题的新提示。手动补查能取到，不能保证写手会想到去查。两轮共十二题，原版、当时的候选、精简提示各有三题获该轮读者一致单选，另三题分歧或并列。都是 AI 读写，题目、用稿、写手和顺序有变，不能推断哪版更好。
