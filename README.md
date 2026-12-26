@@ -4,7 +4,7 @@
 
 # aigc-video
 
-[![Changelog](https://img.shields.io/badge/%E5%8F%98%E6%9B%B4%E8%AE%B0%E5%BD%95-v2.0.5-f2b84b.svg)](aigc-video/CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/%E5%8F%98%E6%9B%B4%E8%AE%B0%E5%BD%95-v2.0.6-f2b84b.svg)](aigc-video/CHANGELOG.md)
 [![Models](https://img.shields.io/badge/即梦_·_Seedance_·_可灵_·_HappyWan-不限一家-1f6feb.svg)](aigc-video/references/platforms.md)
 [![Hosts](https://img.shields.io/badge/Claude_Code_·_Codex_·_Gemini-共用一份-blueviolet.svg)](#安装)
 [![Lessons](https://img.shields.io/badge/经验库-持续积累-2ea043.svg)](aigc-video/references/lessons/)
