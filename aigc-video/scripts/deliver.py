@@ -20,7 +20,7 @@ from scene import HEAD, VOICE, lines, read_file, take, numbers
 import platform_rules
 import reference_plan
 import revision
-from check_prompt import parse_asks, parse_avoid
+from check_prompt import parse_asks, parse_avoid, label_scan_text
 import shot_targets
 
 LABEL = re.compile(r"(?:图片?|视频|音频)\s*[0-9]+")
@@ -107,7 +107,7 @@ def locked_order(full,shots,request):
         end=point+len(word)
     return ""
 
-def check(a, *, reorder=None):
+def check(a, *, reorder=None, local_operation="通用"):
     errors,warnings,checked=[],[],[]
     raw=read_file(a.prompt)
     draft=normalized(raw.decode('utf-8-sig'))
@@ -313,7 +313,7 @@ def check(a, *, reorder=None):
                 count=quoted_count(platform_rules.speech_text(before,previous),q)
                 if count and quoted_count(speech,q)!=count:
                     errors.append(f"原稿独立引语内容或次数变化　{q}　核有无加词、转述或重复")
-    used={clean_label(m) for m in LABEL.findall(full)}
+    used={clean_label(m) for m in LABEL.findall(label_scan_text(full,local_operation,before))}
     promised=sorted(set(clean_label(s)for s in re.split(r"[,，、]",a.labels or "")if s.strip()))
     if a.labels is not None:
         if any(not LABEL.fullmatch(s) for s in promised):

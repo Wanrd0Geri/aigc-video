@@ -14,7 +14,7 @@ import sourcebook as book
 import platform_rules
 import shot_targets
 import revision
-from signals import EXCLUDED, NEGATED, contains, contexts, cue
+from signals import EXCLUDED, NEGATED, contains, contexts, cue, topic_window
 from scene import PAGE_BYTES, take, page, spans, numbers, parse_asks, file_hash
 
 REF = book.REFERENCES
@@ -102,8 +102,8 @@ def resolve(name, items):
     return choices
 
 
-def pick(names, text="", root=REF, *, items=None):
-    """同一轮计算主题和真正发出的细项。写前、成稿回看与单独查询共用。"""
+def pick(names, text="", root=REF, *, items=None, reading=False):
+    """取材展示和补回未读的方法可用词义推断。底稿与成稿的确认沿用原判据。"""
     items = items or methods(root)
     found, tips = {}, {}
     for name in names:
@@ -117,6 +117,8 @@ def pick(names, text="", root=REF, *, items=None):
                            r"(?:[二两三四五六七八九十百数]+|[2-9]\d*|1\d+)个?镜(?!子|片|面|像|位|框)",
                            "多镜", text)
     windows = tuple(contexts(text))
+    if reading and "压住" in text:
+        windows = tuple(topic_window(w) for w in windows)
     corpus = "\n".join(windows)
     requested = ("、".join(names)).casefold()
     for k,w in items.items():
@@ -178,7 +180,7 @@ def receipt_line(token):
 def selected(names=(), text="", *, examples=False, deep=False, source=False,
              explain=False, root=REF, show_choices=False, seen=None, offer=False, receipt_out=None, trace=None, creative=False):
     items = methods(root)
-    result = pick(names, text, root, items=items)
+    result = pick(names, text, root, items=items, reading=True)
     # 自由表达没有对应的技术词时，给作者一个判断依据。别替用户猜镜头或添加目标。
     if not result and creative and text.strip() and INTENT in items:
         result = [(items[INTENT], "未识别具体手段", {})]
@@ -186,6 +188,13 @@ def selected(names=(), text="", *, examples=False, deep=False, source=False,
     if not result:
         options = [tip_name(g) for m in items.values() for g,_ in m.tips]
         return "无直接命中。按事实补查　" + "、".join(items) + ("\n细项　"+"、".join(options) if options else "")
+    if trace is not None:
+        trace["offered"] = {m.title:list(chosen) for m,_,chosen in result}
+        # 只在显示结果与原判据不同时分开记录。推测的声源不能替成稿里新加的画外音放行。
+        if "压住" in text:
+            basis = {m.title:list(chosen) for m,_,chosen in pick(names,text,root,items=items)}
+            if basis != trace["offered"]:
+                trace["check_basis"] = basis
     out, skipped = [], []
     raw = []
     prior, receipt = reuse(items,seen)
@@ -194,8 +203,6 @@ def selected(names=(), text="", *, examples=False, deep=False, source=False,
     included = set(prior)
     pending = []
     for m, cause, chosen in result:
-        if trace is not None:
-            trace[m.title] = list(chosen)
         pending.extend(tip_name(g) for g,s in m.tips if tip_name(g) not in chosen and (m.title,s) not in prior)
         title = f"【{m.title}】" + (f"（{cause}）" if explain else "")
         parts_here = [m.body, *([] if source else chosen.values())]
@@ -275,6 +282,12 @@ def platform(target, root=REF):
     target = platform_name(target)
     rules = parts("platforms", root)
     names = platform_rules.sections(target)
+    # 这两个完整接口名只补阅读页。保留目标原串，不改变旧模板、声音标记或其他入口。
+    if not names:
+        if re.fullmatch(r"(?:可灵|Kling)\s*4\.5\s*Preview(?:\s*(?:480p|1080p))?\s*(?:官方\s*)?(?:[图文]生(?:视频)?\s*)?API", target or "", re.I):
+            names = ["可灵"]
+        elif re.fullmatch(r"(?:阿里云)?百炼\s*HappyWan\s*(?:官方\s*)?API", target or "", re.I):
+            names = ["HappyWan"]
     if names:
         return "\n".join(rules[k].body for k in names)
     if target in rules and target!="Seedance":

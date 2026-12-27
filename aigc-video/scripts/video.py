@@ -539,9 +539,9 @@ def start(a, job):
         print(packet(plan,a,text,job,footer))
         return
     spec = make(a, job)
-    offered = {}
-    body = gather(spec,seen=a.seen,explain=a.explain,trace=offered,footer=footer)
-    spec["offered"] = offered
+    trace = {"offered":{}}
+    body = gather(spec,seen=a.seen,explain=a.explain,trace=trace,footer=footer)
+    spec.update(trace)
     with job.writing():
         validate(spec)
         if job.spec.exists():
@@ -623,20 +623,21 @@ def evaluate(job, plan, a):
     params.unmapped = review.get("unmapped", [])
     params.attention = sorted(shot_targets.mentioned(plan["text"]))
     params.at = a.at
-    report = deliver.check(params,reorder=once.get("reorder"))
-    if report["evidence"]["prompt_bytes"] != sha(raw):
-        raise ValueError("候选稿在检查期间变化")
     full = raw
     if params.partial:
         view = take(params.baseline, params.edit, asks=params.asks, avoid=params.avoid)
         full = view.merge(raw,view.key,params.voice_authorized,target=params.platform,previous=params.previous)
+    use_local = reference_plan.legacy(plan,full)
+    report = deliver.check(params,reorder=once.get("reorder"),
+                           local_operation=once.get("operation") if use_local else "通用")
+    if report["evidence"]["prompt_bytes"] != sha(raw):
+        raise ValueError("候选稿在检查期间变化")
     if report["checked_sha256"] != sha(deliver.normalized(full.decode("utf-8-sig"))):
         raise ValueError("实际合回版本有变化")
     report["job"] = job.name
     report["plan_id"] = fingerprint(plan)
     report["evidence"]["plan"] = report["plan_id"]
     report["file_bytes"], report["full_bytes"] = sha(raw), sha(full)
-    use_local = reference_plan.legacy(plan,full)
     if use_local:
         legacy(report, params, plan, a.prompt)
     if not report["errors"]:

@@ -87,6 +87,77 @@ class Common(unittest.TestCase):
                 ("比武结束，两人并肩回家。",("同框",),("连招","受力")),
                 ("战斗机掠过，两人还未战斗。",("同框",),("连招","受力")),
                 ("她的战斗力下降了。",(),("连招","受力")),
+                ("把心里的难过给压住了，却还是不敢开口。",("反应",),("受力",)),
+                ("她压住想笑的冲动，还是没抬头。",("反应",),("受力",)),
+                ("风声快压住独白了。",("声音",),("受力",)),
+                ("她把哭腔压住，继续低声念信。",("声音",),("受力",)),
+                ("别让配角的表演压住主角。",("反应",),("受力",)),
+                ("纸袋倒了，压住一角的铁块也滑开了。",("受力",),()),
+                ("字幕不要压住人脸。",("构图",),("受力",)),
+                ("他压住重心，落回甲板。",("受力",),()),
+                ("她手里的文件夹压住独白稿。",("受力",),()),
+                ("她压住他的手低声说：“别开门。”",("受力",),()),
+                ("她压住箱盖不敢出声。",("受力",),()),
+                ("他闷哼一声被对方压住。",("受力",),()),
+                ("他压住伤口笑了一下。",("受力",),()),
+                ("她用指尖压住信上的两个字。",("受力",),()),
+                ("她用手压住纸的上缘。",("受力",),()),
+                ("她压住他的手沉声说：“别开门。”",("受力",),()),
+                ("他闷哼两声被对方压住。",("受力",),()),
+                ("她压住箱盖不做声。",("受力",),()),
+                ("他压住胸口咳了两声。",("受力",),()),
+                ("他压住心口笑了一下。",("受力",),()),
+                ("她用手指压住信上的两个字。",("受力",),()),
+                ("她用手压住画框上沿。",("受力",),()),
+                ("他压住伤口说完最后一句台词。",("受力",),()),
+                ("她压住箱盖听着外面的脚步声。",("受力",),()),
+                ("哥哥压住他笑了起来。",("受力",),()),
+                ("小男孩被哥哥压住哭了起来。",("受力",),()),
+                ("病人情绪激动被护士压住肩膀。",("受力",),()),
+                ("妖怪被金光压住，动弹不得。",("受力",),()),
+                ("护士把纱布在他脸上轻轻压住。",("受力",),()),
+                ("画掉下来，画框压住他的手背。",("受力",),()),
+                ("他调大音量压住耳机。",("受力",),()),
+                ("他忍着疼压住后腰。",("受力",),()),
+                ("妖怪被金光压住，膝盖碰到石阶。",("受力",),()),
+                ("她用书压住信上的两个字。",("受力",),()),
+                ("他压住哭了一夜的同伴。",("受力",),()),
+                ("他忍着疼痛被压住。",("受力",),()),
+                ("他压住哭了一夜的同伴的肩。",("受力",),()),
+                ("他把纸压住才听清急促的脚步声。",("受力",),()),
+                ("她手指压住了画框上沿。",("受力",),()),
+                ("伤口又渗血，他皱着眉头死死压住。",("受力",),()),
+                ("血还在涌，他强忍疼痛死死压住。",("受力",),()),
+                ("压板弹了一下，他屏住呼吸死死压住。",("受力",),()),
+                ("妖怪让金光压住，动弹不得。",("受力",),()),
+                ("铃一响，他伸手把电话压住。",("受力",),("声音","对白")),
+                ("画掉下来，画框下沿压住他的手背。",("受力",),()),
+                ("他双手把金光压住，手臂直抖。",("受力",),()),
+                ("将军忍着疼痛压住。",("受力",),()),
+                ("她把那句话压住。",("声音","对白"),("受力",)),
+                ("他压住怒火往前走。",("反应",),("受力",)),
+                ("她的背影压住画面左边近处。",("构图",),("受力",)),
+                ("他压住画面右边的手。",("受力",),()),
+                ("肩膀压住画面下半截。",("构图",),("受力",)),
+                ("紫光压住了门上的金光。",("特效",),("受力",)),
+                ("她压住怒意，继续签表格。",("反应",),("受力",)),
+                ("她把火气压住，继续填表。",("反应",),("受力",)),
+                ("她压住笑意，接着给客人找零。",("反应",),("受力",)),
+                ("他将嘴角那点笑意硬生生地给压住。",("反应",),("受力",)),
+                ("鼓声别压住她的台词。",("声音","对白"),("受力",)),
+                ("雨声压住了她最后一句台词。",("声音","对白"),("受力",)),
+                ("别让配乐把后半句都给压住。",("声音","对白"),("受力",)),
+                ("远处警笛压住了马蹄声。",("声音",),("受力",)),
+                ("尾句台词不能被鼓声压住。",("声音","对白"),("受力",)),
+                ("把墙上的高光稍微压住。",("氛围",),("受力",)),
+                ("画面上沿压住他的头了。",("构图",),("受力",)),
+                ("演员靠气场压住全场。",("观感",),("受力",)),
+                ("她用膝盖压住箱盖。",("受力",),("反应",)),
+                ("她压住怒火，用杯子压住纸角。",("反应","受力"),()),
+                ("她用手压住台词本。",("受力",),("声音",)),
+                ("他把音量键死死压住。",("受力",),("声音",)),
+                ("她压住笑着的对手。",("受力",),()),
+                ("他压住她的手腕的时候她笑了。",("反应","受力"),()),
                 ("场边的观众等球员出场。",(),("观感",)),
                 ("场边观众比刚才多，一镜到底。",("运动",),("观感",)),
                 ("观众比他先认出是谁。",("观感","反应"),()),
@@ -337,6 +408,103 @@ class Common(unittest.TestCase):
         for target in ("Seedance 2.7","LibTV 未知版","LibTV Seedance 2.5"):
             self.assertIn("没查到",read.platform(target))
             self.assertNotIn("已试组合",read.platform(target))
+
+    def test_exact_api_reading(self):
+        import platform_rules as pr
+        for name, mark in (("可灵 4.5 Preview API","refer_image"), ("Kling 4.5 Preview API","@image_1"),
+                           ("可灵 4.5 Preview 官方图生 API","first_frame"), ("可灵 4.5 Preview 图生 API","last_frame"),
+                           ("可灵 4.5 Preview 官方文生 API","prompt"), ("百炼 HappyWan API","reference_video"),
+                           ("阿里云百炼 HappyWan API","ratio=adaptive")):
+            with self.subTest(name=name):
+                self.assertIn(mark, read.platform(name))
+                self.assertEqual(read.platform_name(name),name)
+                self.assertEqual(pr.sound_style(name),"generic")
+                self.assertFalse(pr.local(name))
+        for name in ("可灵 4.0 API","可灵 4.5 API","Kling 4.5 Preview Studio API","LibTV 可灵 4.5 Preview API",
+                     "HappyWan API","LibTV HappyWan API","百炼 HappyWan Prime API","即梦 HappyWan API",
+                     "可灵 4.5 Preview 8K API","可灵 4.5 Preview 720p API"):
+            self.assertIn("没查到",read.platform(name))
+
+    def test_extension_identifies_source(self):
+        import check_prompt as cp
+        for command in ("向后延长视频1","续写视频1","延续视频1","在@视频1的基础上续写5秒",
+                        "只参考视频2的风格，向后延长视频1","将视频11向前延长，视频1只作参考",
+                        "参考视频1的内容，向后延长。视频1是需要向后延长的原视频",
+                        "视频1为母版，参考视频2的运镜，向后延长","原片为视频1，向后延长",
+                        "将视频1的结尾向后延长","视频2仅供参考，视频1向后续写",
+                        "向后延长原视频1，视频2仅作辅助参考","向前延长视频1，视频1只作为原片",
+                        "将视频1的画面向后延长5秒","延长视频1，向后延长5秒","从视频1最后一帧向后延长5秒",
+                        "向后延长【视频1】，新增5秒","向后延长视频1 5秒","向后延长视频1 画风不变",
+                        "向后延长视频1，延续视频2的光线","向后延长视频1，末尾接上视频2的首帧",
+                        "参考@视频1的内容，延长视频5s向后延长","以视频1为基础向后延长","延续视频1的故事",
+                        "向后延长视频1，视频1也作服装参考","请别续写视频2，续写视频1",
+                        "视频1仅用于向后延长","不修改视频1原有内容，向后延长",
+                        "视频1用于向后延长，视频2用于运镜","向后延长原片视频1，视频2用于运镜",
+                        "向后延长视频1，但不要延长视频2","向后延长视频1。视频1只提供身份、场景和机位的延长边界。",
+                        "延续视频1的动作，新增5秒","延续视频1中的剧情，新增5秒","向后延长“视频1”，新增5秒",
+                        "向后延长视频1，新增5秒。视频1仅负责值夜人的身份、服装和机位的延长边界。",
+                        "向后延长视频1，新增5秒。视频2用于延长部分的运镜参考。",
+                        "向后延长视频1，新增5秒，画风延续视频2。",
+                        "向后延长视频1，末尾停在视频2的首帧","向后延长视频1，延长到15秒",
+                        "以视频1为基础，向后延长","向后延长视频1，视频1作为原片兼做服装参考"):
+            with self.subTest(command=command):
+                self.assertFalse(cp.extension_source_issue(command))
+        for command in ("向后延长","视频2只作风格参考，向后延长","只参考@视频2的运镜，向后延长",
+                        "视频2只作风格参考，向后延长视频2","向后延长视频1，视频2是母版",
+                        "向后延长视频1和视频2","向前延长视频5秒","延续视频2的画风，向后延长",
+                        "视频1为原片，延续视频2的构图","向后延长视频1，原片为视频2","只参考视频2的风格，请勿向后延长视频2",
+                        "视频1仅为参考，向前延长视频1","参考视频2的运镜，延续视频1的灯光",
+                        "向后延长，末尾接上视频2的首帧","只参考视频2的内容，向后延长","向后延长视频5 s",
+                        "参考视频2的声音，向后延长","向后延长，视频1，视频2","向后延长视频1，视频1仅做参考",
+                        "按视频2的画风，向后延长","视频2只负责运镜，向后延长","视频2用于服装，向后延长",
+                        "向后延长视频1，视频2也是原片","向后延长视频1，视频2也要向后延长",
+                        "只参考视频1和视频2的风格，向后延长","辅助片视频2用于运镜，向后延长",
+                        "借视频2的运镜，向后延长","人声用视频2的，向后延长","向后延长视频5-8秒",
+                        "向后延长，新增5秒。视频2用于延长部分的运镜参考。",
+                        "向后延长，画风延续视频2","向后延长，末尾停在视频2的首帧",
+                        "向后延长视频1，视频1只负责运镜参考","向后延长视频1，视频2用于向后延长",
+                        "他说“向后延长视频1”","向后延长，他说“视频1”","向后延长，台词{视频1}"):
+            with self.subTest(command=command):
+                self.assertTrue(cp.extension_source_issue(command))
+        self.assertEqual(cp.infer_task_from_text("情节：视频1是原视频。"+cp.EXTEND_CONSTRAINT),"延长")
+        self.assertEqual(cp.infer_task_from_text("情节：参考视频1的运镜。"),"生成")
+        self.assertEqual(cp.infer_task_from_text("情节：编辑视频1，参考视频2的运镜。"),"编辑")
+        self.assertEqual(cp.infer_task_from_text("情节：编辑视频1，延续视频2的画风。"),"编辑")
+        self.assertEqual(cp.infer_task_from_text("情节：延续视频11的光线。"),"生成")
+        self.assertEqual(cp.infer_task_from_text("情节：画风延续视频2。"),"生成")
+        self.assertEqual(cp.infer_task_from_text("情节：编辑视频1，运镜延续 @视频2。"),"编辑")
+        self.assertIn("分开写",cp.extension_source_issue("向后延长视频1到15秒"))
+        checks=[]
+        self.assertFalse(cp.extension_source_issue("向后延长视频11，光线延续视频2",checked=checks))
+        self.assertIn("原片为视频11","".join(checks))
+        self.assertEqual(cp.infer_task_from_text("情节：延续视频1中的剧情，新增5秒。"),"延长")
+        notices=[]
+        self.assertFalse(cp.extension_source_issue("视频1，向后延长",notices))
+        self.assertIn("没直接点明原片","".join(notices))
+        self.assertEqual(cp.infer_task_from_text("情节：无缝衔接视频1和视频2。"),"衔接")
+
+    def test_extension_labels(self):
+        import check_prompt as cp
+        command="参考@视频1的内容，延长视频5s向后延长。"
+        text=("主体：值夜人穿蓝衣。\n场景：走廊。\n风格：自然光。\n情节：\n"+command+cp.EXTEND_CONSTRAINT+
+              "。\n镜头1（0-5秒）：中景，值夜人停下脚步，回头朝门口望去。\n全片不添加BGM，不添加字幕。\n")
+        draft=self.draft("延长秒数.txt",text)
+        for name,labels,ok in (("秒数","视频1",True),("多报","视频1,视频5",False)):
+            self.tool("start",name,"--task","操作","--text","延长五秒","--target","即梦 Seedance 2.5",
+                      "--labels",labels,"--operation","延长","--total","5","--count","1")
+            report=json.loads(self.tool("finish",name,"--prompt",draft,"--preview","--json",ok=ok))
+            self.assertEqual(report["legacy"]["stats"]["labels_used"],["视频1"])
+            self.assertEqual(report["can_finish"],ok)
+        same=self.draft("同号参考.txt",text.replace(command,command+"视频5只作参考。"))
+        self.tool("start","同号","--task","操作","--text","延长五秒","--target","即梦 Seedance 2.5")
+        result=json.loads(self.tool("finish","同号","--prompt",same,"--preview","--json"))
+        self.assertEqual(result["legacy"]["stats"]["labels_used"],["视频1","视频5"])
+        self.assertIn("未提供素材集合","".join(result["warnings"]))
+        self.assertNotIn("绑定了 2 次","".join(result["warnings"]))
+        self.assertEqual(cp.label_scan_text(text,"编辑"),text)
+        self.assertEqual(cp.label_scan_text(text,"通用"),text)
+        for cmd in ("向后延长视频5 5秒。","向后延长视频1，视频5只作参考。","他说“延长视频5s”。"):
+            self.assertEqual(cp.label_scan_text(text.replace(command,cmd),"延长"),text.replace(command,cmd))
 
     def test_asset_digest(self):
         import hashlib
@@ -919,6 +1087,46 @@ class Common(unittest.TestCase):
         self.assertEqual(result["focus_confirmed"],args[1])
         self.assertEqual(draft.read_bytes(),(self.records/"稿件/成稿.txt").read_bytes())
         self.tool("verify","成稿")
+
+    def test_contact_does_not_add_voice(self):
+        self.tool("start","掌心接触","--text","室内景。")
+        f=self.draft("手掌.txt","镜头1：他用掌心压住伤口闷哼一声。")
+        out=json.loads(self.tool("finish","掌心接触","--prompt",f,"--json"))
+        self.assertTrue(out["ready"])
+        self.assertFalse(any(n["check"] for n in out["draft_focus"]))
+        self.assertEqual((self.records/"稿件"/"掌心接触.txt").read_bytes(),f.read_bytes())
+        self.tool("verify","掌心接触")
+
+    def test_unread_force_returns_as_reminder(self):
+        before="她压住怒火，把杯子放回桌上。"
+        for i,(draft,expected) in enumerate([
+                ("她压住怒火，反手把杯子砸在桌角。",True),
+                ("她压住怒火，把杯子轻轻放回去。",False),
+                ("她压住箱盖。",True)]):
+            name="补受力"+str(i)
+            self.tool("start",name,"--text",before)
+            f=self.draft(name+".txt","镜头1："+draft)
+            out=json.loads(self.tool("finish",name,"--prompt",f,"--json"))
+            self.assertNotIn("受力",out["offered"])
+            self.assertTrue(out["ready"])
+            self.assertEqual([x["shots"] for x in out["draft_focus"] if x["name"]=="受力" and not x["check"]],
+                             [[1]] if expected else [])
+
+    def test_reading_does_not_confirm_drafts(self):
+        for i,(brief,line,topic) in enumerate([
+                ("她压住哭腔。","只听画外音。","声音"),
+                ("配乐别把后半句给压住。","她说“停。”","对白"),
+                ("空房。","妖怪被金光压住，膝盖碰到石阶。","受力")]):
+            name="查词"+str(i)
+            shown=self.tool("start",name,"--text",brief)
+            plan=json.loads((self.records/"任务"/name/"要求.json").read_text(encoding="utf8"))["plan"]
+            if i<2:
+                self.assertIn(read.methods()[topic].body,shown)
+                self.assertIn(topic,plan["offered"])
+                self.assertNotIn(topic,plan["check_basis"])
+            f=self.draft(name+".txt","镜头1："+line)
+            result=json.loads(self.tool("finish",name,"--prompt",f,"--json",ok=False))
+            self.assertIn(topic,[x["name"] for x in result["draft_focus"] if x["check"]])
 
     def test_newly_drawn(self):
         for index,(line,item) in enumerate([

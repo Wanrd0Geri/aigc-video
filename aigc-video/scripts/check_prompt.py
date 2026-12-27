@@ -848,7 +848,12 @@ def operation_text(text):
     return "\n".join(prefix)
 
 
-EXTEND_CMD_RE = re.compile(r"向后延长|向前延长|续写|延续\s*@?视频\s?\d")   # 延长的必填词：“延续”只认“延续视频N”
+# 留住编号与时长之间的空格。“延长视频5s”说的是时长，“延长视频1 5秒”才有编号。
+EXTEND_DURATION = r"(?:\.\d+)?[ \t]*(?:[-–—~至到][ \t]*\d+(?:\.\d+)?[ \t]*)?(?:秒|[sS](?![A-Za-z]))"
+EXTEND_MARK = r"@?视频[ \t]*(\d+)(?!\d|" + EXTEND_DURATION + ")"
+BORROWED_PART = r"(?:的|中的|中(?!的))(?!故事|剧情|情节|内容|开头|结尾|末尾|后续|首帧|尾帧|画面$|动作$)"
+CONTINUE_VIDEO = re.compile(r"延续\s*" + EXTEND_MARK + r"(?!\s*" + BORROWED_PART + ")")
+EXTEND_CMD_RE = re.compile(r"向[前后]延长|续写|" + CONTINUE_VIDEO.pattern)
 # 生成类四段稿情节段开头的命令区里，算操作或素材职责的句子不算总览句：句中有 视频N / 图N / 音频N / 宫格 / 首帧 / 尾帧 / 关键帧 /
 # 参考 / 沿用 / 白模 / 绿幕 / 一键成片，或以“参考视频N的 / 作为首帧 / 提供宫格分镜 / 以图N”开头。词表可调
 COMMAND_SENT_RE = re.compile(r"@?(?:视频|图片|图|音频)\s?\d|宫格|首帧|尾帧|关键帧|参考|沿用|白模|粗模|绿幕|一键成片|切点|逐帧|一致性"
@@ -859,17 +864,116 @@ EDIT_VERB = r"(?:编辑|替换|删除|增加|移除|去掉)"
 EDIT_CMD_RE = re.compile(EDIT_VERB + r"\s*@?视频\s?\d|@?视频\s?\d+\s*(?:中|里|的)[^，,。；;！!？?\n]{0,15}?" + EDIT_VERB)
 
 
+def extension_clauses(overview):
+    def skip_dialogue(m):
+        # 只认独立命令直接点名的单个标签。台词、字幕和花括号里的编号不作原片。
+        if (re.fullmatch(r"“@?视频[ \t]*\d+”", m[0])
+                and re.search(r"(?:^|[，,。；;\n])\s*(?:向[前后]延长|续写)\s*$", overview[:m.start()])):
+            return m[0][1:-1]
+        return "“”"
+    for clause in re.split(r"[，,。；;！!？?\n]", DIALOGUE_RE.sub(skip_dialogue, overview)):
+        clause = re.sub(r"^\s*(?:但是?)?(?:请|先|暂时|千万)?", "", clause)
+        keep = re.match(r"不(?:修改|改变)\s*@?视频", clause)
+        if clause and (keep or not NEG_CLAUSE_RE.match(clause) and not clause.startswith("勿")):
+            # “画风延续视频2”只借画风。仅在判别命令时等同“画风借用视频2”，不改交稿与标签。
+            yield re.sub(r"(画风|风格|运镜|光线|光色|灯光|色调|构图|机位|质感|节奏)\s*延续(?=\s*@?视频)",
+                         r"\1借用", clause)
+
+
+def label_scan_text(text, task, baseline=None):
+    """旧模板只在延长命令区把“延长视频5s”中的秒数排除出标签扫描，不动交稿原文。"""
+    if task is None:
+        task = infer_task_from_text(text)
+    elif task == "修订":
+        task = infer_task_from_text(baseline or "")
+    if task != "延长":
+        return text
+    command = operation_text(text)
+    if not command or text.count(command) != 1:
+        return text
+    duration = r"(?P<duration>(?:延长|续写)[ \t]*视频)(?=[ \t]*\d+" + EXTEND_DURATION + ")"
+    scan = re.sub(DIALOGUE_RE.pattern + "|" + duration,
+                  lambda m: m[0][:-2]+"时长" if m["duration"] else m[0], command)
+    return text.replace(command, scan, 1)
+
+
+def extension_source_issue(overview, warnings=None, checked=None):
+    """先认命令和原片声明。旧稿没直说时，仅接受排除辅助用途后唯一的编号。"""
+    clauses = list(extension_clauses(overview))
+    if not any(EXTEND_CMD_RE.search(c) for c in clauses):
+        return "缺少必填词：向后延长 / 向前延长 / 续写 / 延续视频N"
+    sources, refs, possible, implicit = set(), set(), set(), set()
+    base = r"(?:原视频|原片|母版|底片)"
+    for clause in clauses:
+        continued = {m.start(1) for m in CONTINUE_VIDEO.finditer(clause)}
+        for mark in re.finditer(EXTEND_MARK, clause):
+            num = mark[1]
+            left = re.sub(r"\s+", "", clause[:mark.start()]).rstrip("【[（(")
+            right = re.sub(r"\s+", "", clause[mark.end():]).lstrip("】]）)")
+            action = mark.start(1) in continued and right in ("的动作", "中的动作")
+            direct = (mark.start(1) in continued and not action
+                      or re.search(r"(?:延长|续写)(?:的是)?(?:原片?|母版|底片)?$", left))
+            anchor = re.match(r"(?:为|的)?(?:基础上?|画面|首帧|尾帧|开头|末尾|结尾|最后一帧)", right)
+            rest = right[anchor.end():] if anchor else right
+            before = not left.endswith(("参考", "借用", "只借")) and re.match(
+                r"(?:开始|之后)?[也还]?[只仅]?(?:需要?|要)?(?:向[前后]延长|(?:[向往][前后])?续写)", rest)
+            claim = re.match(r"[也还]?(?:[只仅]是?)?(用作|用于|作为?|做|为|是|供|提供|借用|参考|负责|给)", right)
+            use = re.split(r"兼|同时|并且?", right[claim.end():], 1)[0] if claim else ""
+            # “用于向后延长”点名原片。“用于延长部分的运镜参考”只描述新增画面。
+            purpose = re.match(r"(?:向[前后])?(?:延长|续写)(?!段|部分|片段|边界)", use)
+            role = ((re.search(base, use) or purpose) and not re.search(r"参考|辅助", use)
+                    or re.search(base+r"(?:是|为|[:：])$", left))
+            exclusive = (re.match(r"[也还]?[只仅]", right) and claim and claim[1] != "提供"
+                         and not (claim[1] == "负责" and "延长边界" in use))
+            if (re.search(r"(?:[只仅](?:参考|借用?)|参考的是)$", left)
+                    or claim and not role and (exclusive or
+                       not right.startswith(("也", "还")) and ("参考" in right or "辅助" in use))):
+                refs.add(num)
+            joined = re.search(r"视频\d+[、/和与或及]$", left) or re.match(r"[、/和与或及]@?视频\d", right)
+            if direct or before or role:
+                if joined:
+                    return "待延长的原片不唯一"
+                sources.add(num)
+            # “参考视频1的内容，延长视频5s向后延长”可指原片。只借风格或接到另一帧不算。
+            elif joined or left.endswith(("借", "借用", "借鉴", "接上", "沿用", "停在", "定格在", "切到")):
+                continue
+            elif (action or left.endswith("参考") and right == "的内容"
+                  or left.endswith(("不修改", "不改变"))
+                  or anchor and rest in ("", "开始", "起", "为起点") and not left.endswith("参考")):
+                possible.add(num)
+            elif not (claim or re.match(BORROWED_PART, right) or left.endswith(("参考", "延续"))
+                      or right.startswith(("定义", "只有", "只借", "仅借")) or "参考" in right or "辅助" in right):
+                implicit.add(num)
+    if not sources:
+        sources = (possible | implicit) - refs
+        if warnings is not None and len(sources) == 1 and not sources & possible:
+            warnings.append(f"没直接点明原片，现按视频{next(iter(sources))}理解，请核。")
+    if not sources:
+        if any(re.search(r"视频\s*\d+\s*[至到]\s*\d+(?:\.\d+)?\s*(?:秒|[sS])", c) for c in clauses):
+            return "编号与秒数范围易混，请把原片和目标时长分开写，例如“向后延长视频1，延长到15秒”"
+        return "未认出待延长的原片，请直接点明，例如“向后延长视频1”"
+    if len(sources) > 1 or sources & refs:
+        return "原片编号或用途冲突，核清要延长的是哪一条"
+    if checked is not None:
+        checked.append(f"按命令文字识别的待延长原片为视频{next(iter(sources))}")
+    return ""
+
+
 def infer_task_from_text(text):
     """按命令区推断任务类型（六段旧稿看概述段，四段与五段看情节段开头到第一个镜头 / 阶段标题之前）：
     向后延长 / 向前延长 / 续写 / 延续视频N → 延长；编辑 / 替换 / 删除 / 增加 / 移除紧挨着视频N → 编辑；无缝衔接 → 衔接；否则生成。
     check_prompt 没给 --task、旧写法 --task 修订（按父稿推断）与 hooks/stop_gate.py 代跑共用这一个函数。"""
     ov = operation_text(text)
-    if EXTEND_CMD_RE.search(ov):
+    if any(EXTEND_CMD_RE.search(c) for c in extension_clauses(ov)):
         return "延长"
     if EDIT_CMD_RE.search(ov):
         return "编辑"
     if "无缝衔接" in ov or "衔接起来" in ov:
         return "衔接"
+    command = strip_dialogue(ov)
+    if all(word in command for word in EXTEND_REQUIRED):
+        # 完整的旧延长约束还在，漏写命令时也应检查方向。
+        return "延长"
     return "生成"
 
 
@@ -2075,18 +2179,16 @@ def main():
     if structural:
         misplaced_hint, zone_name = "操作命令用四段装法，把约束句写进情节段开头的命令区", command_zone
     if task == "延长":
-        if not EXTEND_CMD_RE.search(overview):
-            errors.append(f"延长命令的{command_location}缺少必填词：向后延长 / 向前延长 / 续写 / 延续视频N")
-        if not re.search(r"@?视频\s?\d+", overview):
-            errors.append(f"延长命令要在{command_location}直接写 视频N")
-        if re.search(r"参考\s*@?视频\s?\d+", overview):
-            errors.append("延长命令不能写成“参考视频N”，会被判为参考任务")
+        previous_warnings = len(warnings)
+        issue = extension_source_issue(overview, warnings, checked)
+        if issue:
+            errors.append(f"延长命令的{command_location}{issue}")
         miss = [w for w in EXTEND_REQUIRED if w not in required_zone]
         if miss and all(w in text for w in EXTEND_REQUIRED):
             errors.append(f"{misplaced_hint}；延长的官方约束句要整句写在{zone_name}：{EXTEND_CONSTRAINT}")
         elif miss:
             errors.append(f"延长命令的{zone_name}官方约束句不完整，缺：{miss}（应为：{EXTEND_CONSTRAINT}）")
-        else:
+        elif not issue and len(warnings) == previous_warnings:
             checked.append(f"延长必填词齐全，官方约束句在{zone_name}")
     if task == "编辑":
         if not any(w in overview for w in ["编辑", "替换", "删除", "去掉", "增加", "加上", "修改", "改成", "移除"]):
@@ -2169,7 +2271,8 @@ def main():
 
     # --- 素材（@图片N / 图片N / 图N 等一律归一成 图N / 视频N / 音频N）---
     used = {}
-    for m in LABEL_RE.finditer(text):
+    label_text = label_scan_text(text, task)
+    for m in LABEL_RE.finditer(label_text):
         key = asset_key(m.group(2), m.group(3))
         used.setdefault(key, {"at": 0, "plain": 0, "first_line": text[:m.start()].count("\n")})
         used[key]["at" if m.group(1) else "plain"] += 1
@@ -2283,7 +2386,7 @@ def main():
                 errors.append(f"未改镜头 {sid} 的正文与父稿不一致（逐字比对，只忽略行尾空白）")
         if unchanged_ids and not any("未改镜头" in e or "--unchanged" in e for e in errors):
             checked.append(f"未改镜头 {unchanged_ids} 与父稿逐字一致")
-        b_labels, c_labels = asset_keys(baseline_text), asset_keys(text)
+        b_labels, c_labels = asset_keys(label_scan_text(baseline_text, task)), set(used)
         if b_labels != c_labels:
             warnings.append(f"素材标签与父稿不同：父稿 {sorted(b_labels)}，新稿 {sorted(c_labels)}；确认是有意替换")
         if len(b_heads) != len(heads):
@@ -2763,16 +2866,19 @@ def main():
     # 1）素材重复绑定：同一素材的职责句（带绑定动词）出现在两个段落；情节里的纯指代不算。
     #    同一段里同一素材绑定两次也提醒（先挖掉“不采用……”排除分句，免得“图1用于……；不采用图1的背景”算成两次）
     bound, bound_in = {}, {}
-    for name, body in secs.items() if not structural else ():
-        for sent in re.split(r"[。；;！!？?\n]", body):
+    binding = split_sections(label_text) if label_text != text else secs
+    for name, body in binding.items() if not structural else ():
+        for span in re.finditer(r"[^。；;！!？?\n]+", body):
+            sent = span[0]
             if not any(v in sent for v in BIND_VERBS):
                 continue
+            original = secs[name][span.start():span.end()].strip()
             for key in asset_keys(sent):
-                bound.setdefault(key, {})[name] = sent.strip()
+                bound.setdefault(key, {})[name] = original
             core = SUBJECT_SKIP_RE.sub("", sent)
             if any(v in core for v in BIND_VERBS):
                 for key in asset_keys(core):
-                    bound_in.setdefault((key, name), []).append(sent.strip())
+                    bound_in.setdefault((key, name), []).append(original)
     for key in sorted(bound):
         names = list(bound[key])
         if len(names) > 1:
@@ -2855,7 +2961,7 @@ def main():
                    if structural else "风格段的镜头性格、场景段的环境状态与天气反应、主体段里参考图看不出的外形状态（一直湿透）")
     GUAR_TAIL = ("；总括补不上镜内：镜内没写出来的，总括句补不上，只会穿帮或打架；镜内已经写出来的，不用再总括。"
                  "删掉它，在镜内写清画里有谁：主体与关键物件写进每一拍的画框，背景群体按成文主规则第 3 条在每一镜第一次出现时写一次"
-                 "（同一镜后面的拍只在它参与画面事件时再写），设计里不留空画面的瞬间（L087）；"
+                 "（同一镜后面的拍只在它参与画面事件时再写），避免无意的空画面，保留有意的留白（L087）；"
                  f"数量锁（全片只有……）、唯一光源、全片不换手的道具归属、{GUAR_GLOBAL}、镜头正文里点名部位或画框切线的取景约束"
                  "（头部和双肩始终留在画内）不算（writing-rules 成文主规则第 7 条）")
     POS_TAIL = ("；站位保证：站位与左右关系写进每一镜的画框（谁在画面左、谁在画面右，写进那一镜的开场现状），不写“全程不变”；"

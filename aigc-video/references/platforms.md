@@ -10,14 +10,20 @@
 
 ## 可灵
 4.5 Preview 的中文公告建议明确交代已定的镜头顺序、视觉特征、动作和节奏，未定处可留给模型发挥。多镜共用的身份、地理与画风先说一次，每次换镜写清画框、重心、承接状态和想留住的结果。镜号或时间窗依任务需要。没查到强制多镜模板或逐切精度保证。
-图生时分清首图已经成立的状态和尾图要抵达的状态，不能拿角色参考冒充首尾帧。只在确知走官方 API 时按文档处理 contents 里的素材和引用，图生 first_frame / last_frame 按序，文生核 prompt。设置的总时长优先于文中总时长。导演模式为该 API 默认，精准模式需核权限。第三方或桌面入口未显示模式就记未知，不凭画面推断。撰稿不切参数。
+图生时分清首图已有的状态和尾图要抵达的状态。以下参数与引用写法只适用于可灵 4.5 Preview 官方图生 API（2026-12-26 核），网页或第三方入口另核。锁帧可给首帧，或依次给首帧与尾帧（`first_frame`、`last_frame`），不能只给尾帧。另选 1–9 张参考图（`refer_image`）时不混首尾帧，每张图在 `contents` 里给 `id`，提示词按实际 ID 写用途，例如 `@image_1` 只供参考发型。
+
+官方文生 API 核 `prompt`。这两个 4.5 Preview 接口都以设置的总时长优先，默认导演模式，精准模式需核权限。第三方或桌面入口未显示模式就记未知，不凭画面推断。撰稿不切参数。
 来源 [公告](https://klingai.com/dev/model-release/kling-4-5-preview) · [图生](https://klingai.com/document-api/api/video/4-5-preview/image-to-video) · [文生](https://klingai.com/document-api/api/video/4-5-preview/text-to-video)。上述顺序建议与本文组织方法分开看，后者是工作写法。
 
 ## Seedance
 按实际入口核版本。方舟 2.5、2.6 建议交代素材职责、主体、动作、环境、风格、运镜和声音，可省不需要的部分，段名由任务决定。该入口用 `{}` 标台词、`<>` 标音效、`()` 标音乐、`【】` 标字幕。不要给普通段名、素材标记机械加减括号。2026-12-22 核 [方舟教程](https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh) 与 [详细指南](https://docs.volcengine.com/docs/ark/seedance-2-5-prompt-guide)。未核实即梦或第三方解析与方舟一致，换入口先按角色、台词、声源和是否上屏逐项核。
 
 ## HappyWan
+本地检查对 `百炼 HappyWan` 使用专项声音规则。`百炼 HappyWan API` 也能查到本页，声音仍走通用检查，按实际入口保留目标名并核对标记。
+
 同一镜可把拍法和画面交织在一起。明确每份素材借什么，时间戳按这次需要。百炼用 `「台词」`、`{音效}`、`「<喘息>」`、`"字幕"`。从其他稿迁入时先核发声人、原话与声源，不能把花括号台词原样当音效交。2026-12-22 核 [阿里云百炼指南](https://help.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide)。即梦画布和 LibTV 的语法效果未逐项验证，分不清时写成普通句子并核入口。
+
+2026-12-26 核[百炼 HappyWan API](https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference)。首帧或尾帧图不与图、视频、音频参考混传。`reference_task_type=extend` 只传 `reference_video`，画幅 `ratio=adaptive`。单向延长时 `duration` 填新增秒数，返回新增段。双向填含原片的总秒数，返回整条。前后各补多久在提示词里分开写，回片再核。即梦、LibTV 的返回范围另核。
 
 ## 即梦
 即梦画布按实际模型取材。仅给平台名时不猜版本。未指定格式可以交自然稿，老稿沿用原框架。

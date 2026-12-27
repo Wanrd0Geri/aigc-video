@@ -59,7 +59,7 @@ def focus_text(line):
     return line
 
 
-def additions(plan, before, draft, at, methods):
+def additions(plan, before, draft, at, methods, *, reading=False):
     """同一镜或总述原有的关系不重复提醒。重排换镜后不拿别处的命中抵账。"""
     notes = {}
     refs = {}
@@ -82,7 +82,7 @@ def additions(plan, before, draft, at, methods):
     # 对照只需计算变动的行，否则镜头多时会耗在读没改的地方。
     def facts(line):
         query=focus_text(platform_rules.for_search(line,plan.get("target")))
-        for m,_,extra in read.pick([],query,items=methods):
+        for m,_,extra in read.pick([],query,items=methods,reading=reading):
             if m.title == read.INTENT:
                 continue
             yield m, None, None
@@ -112,10 +112,20 @@ def trace(plan, draft, at=()):
     before = Path(plan["parent"]).read_text(encoding="utf-8-sig") if plan.get("parent") else ""
     methods = read.methods()
     offered = plan.get("offered",{})
+    basis = plan.get("check_basis",offered)
+
+    def pending():
+        for n,line,m,label,tip in additions(plan,before,draft,at,methods):
+            if m.title not in basis or (label and label not in basis[m.title]):
+                yield n,line,m,label,tip,False
+        # “压住怒意”没给受力，后来才写砸杯子。按实给方法再看一次，只补提示，不改变确认。
+        if "受力" in basis and "受力" not in offered:
+            for n,line,m,label,tip in additions(plan,before,draft,at,methods,reading=True):
+                if m.title=="受力" and not label:
+                    yield n,line,m,label,tip,True
+
     hits = {}
-    for n,line,m,label,tip in additions(plan,before,draft,at,methods):
-        if m.title in offered and (not label or label in offered[m.title]):
-            continue
+    for n,line,m,label,tip,reminder in pending():
         key = label or m.title
         mark = hits.setdefault(key,dict(name=key,body=tip or prompt(m.body),
                                         shots=set(),other=False,check=False))
@@ -123,7 +133,7 @@ def trace(plan, draft, at=()):
             mark["other"]=True
         else:
             mark["shots"].add(n)
-        mark["check"] |= needs_check(m.title,label,platform_rules.for_search(line,plan.get("target")))
+        mark["check"] |= not reminder and needs_check(m.title,label,platform_rules.for_search(line,plan.get("target")))
     for item in hits.values():
         item["shots"] = sorted(item["shots"])
     return list(hits.values())
