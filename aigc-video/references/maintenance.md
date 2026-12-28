@@ -22,6 +22,7 @@ Claude、Codex、Gemini 或其他助手共用这一份原文。只在总结、�
 | 模型更新、入口差异或审核 | `platforms.md` 对应节。已有即梦格式和操作只改它所指原章。模型特有写法不进入通用方法 |
 | 怎么从设计交稿、跨阶段传什么 | `work.md`。格式校验、授权保护及检查边界见 `delivery.md` 和对应程序 |
 | 看原片、比较回片 | 同包 `aigc-video-review/SKILL.md` 与其 `references/view.md`。结果回给写稿，不再写第二份创作规则 |
+| 整条新片怎么先筛 | 同包 `aigc-video-review/references/clip-check.md`。派谁、什么档位归 ai-studio 分工页，启动文件在 ai-studio 的 `templates/agents/`，只指到这页，不写检查项 |
 | 来源、证据、反证与不确定性 | `evidence.md` 只记出处和适用边界，不复制方法。已有 L 编号遵循 [旧库九列](lessons/README.md)，不另开同义编号 |
 | 工具如何接手和维护 | 本文件。给其他工具的入口只写指路和当前任务，不复制维护标准 |
 
