@@ -1,8 +1,8 @@
 {
   "format": "aigc-video/2",
   "version": "v2.1.1",
-  "id": "a52e47590a8d8ff7cd51e7c041122f7bc7d4cdfa1f8079fecdaed061ec98080b",
-  "parent": "1ff1a94b16d0dabcdbdcc50e89cca98732e8f5ab45810b8d142492209e463030",
+  "id": "3d2302945a44aeedb43913d8b224fb4c9b75d085c92b60a938ad13dc78e67095",
+  "parent": "a52e47590a8d8ff7cd51e7c041122f7bc7d4cdfa1f8079fecdaed061ec98080b",
   "files": {
     "从这里开始.md": "3d8f4074cc0a82222e3b2b794e7514c70cf8d932d7721ff75eb645d2534fd487",
     "aigc-video/agents/openai.yaml": "9804312af638b1fa54bd1321606c38de44864b8c0ece8ba0b759545c6fdcac23",
@@ -96,14 +96,14 @@
     "aigc-video/scripts/verify_delivery.py": "16bdaf8a89c3252c388e72998b3cb75739c008d939181832ef634456a56405dd",
     "aigc-video/scripts/video.py": "74edbf9e2ee0370a140b1ac96718e54e5743fe97c56be0562a809cb770bdfb9b",
     "aigc-video/scripts/video_paths.py": "997b762869f9e9e57c952a665cad4fc71c3fbe3e7a90a28b7acf599eaf2ff60c",
-    "aigc-video/SKILL.md": "03dfe29a187e7891984ab6e28ee93370e3abf74acf381c4405496cab415426bc",
+    "aigc-video/SKILL.md": "324bd2e885f6ae8551100ee7f77b19f3a64ad7111400b055c00a148336631add",
     "aigc-video-review/agents/openai.yaml": "bb618e58a63104b89a8de240ed4caaf49c7483e69d39f703044f5153a6217dbe",
     "aigc-video-review/references/clip-check.md": "a3abd5de8e67e78e24a7d251244c9c6795deb525dc7a4aa33ab4a57bb33d5773",
     "aigc-video-review/references/view.md": "ea91289ce940d8f627f282bf79927ce6b19e7cd54293c8c1336cad2683dbc6cc",
     "aigc-video-review/scripts/inspect_clip.py": "8f7b1d465f2cd7af503e16ee377cdb1ec975a96dfa263a40fc0ea552e59b8ea8",
     "aigc-video-review/scripts/shot_sheets.py": "f676ec267ec1a4d36a6b1422a84609c08bb8f3808bd5f63608cf1ab2a9d1c3c7",
     "aigc-video-review/scripts/test_shot_sheets.py": "b1ac1f7b769adec25cadbadacb5d941fcf53ed1e9a200390695f210498fd7663",
-    "aigc-video-review/SKILL.md": "9c8a815a339445b7663aa318091c9950417a7f1c4ae4fd8aa399b6e7058ad702"
+    "aigc-video-review/SKILL.md": "be5d435dddccde0e19c1b99296bed638b3f0b84bd8c71e3699eef7fbe2b597a4"
   },
-  "when": "2026-12-28T08:38:54-08:00"
+  "when": "2026-12-29T11:04:49+00:00"
 }
