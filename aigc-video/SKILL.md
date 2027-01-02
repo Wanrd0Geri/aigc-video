@@ -26,7 +26,7 @@ description: 按观感提拍法，设计分镜、表演、打斗、运镜和特�
 - 设计、分镜、查稿、交接或审核用 `scripts/read.py --task 分镜 --text "本次原话"`，按需换任务。[取例与查词](references/work.md#取例与查词)。
 - 交稿用 `scripts/video.py start 片段-v1 --text "本次原话"`。改稿凭记录加 `--from 采用版本名` 或 `--parent "原稿.txt"`，不必预读整稿。只改一镜用 `--shots 4`，默认合回交整稿。只交该镜加 `--partial`，补看用 `--also 9`。操作、替字用 `--task 操作` 或 `--task 替字`。
 - 已定观感用 `--goal "2-5:观众先认出他"`，镜号可省。原话含标点用 `--quote`，片段用 `--lock`，`--speaker` 按原话编号。用户锁定唯一次序才用 `--order "4:原词甲>原词乙"`。按指定给 `--labels "图1,图2"`、`--target 可灵`。只调序用 `--reorder`，见[清单与严格审](references/delivery.md#随稿要求)。
-- 按[新稿](references/work.md#新稿)选写法，镜号方便局改。明确模板、旧稿和实际接口约束照留。白模与仅借摄影先核[职责与时长](references/delivery.md#参考交接)。
+- 按[新稿](references/work.md#新稿)选写法，镜号方便局改。明确模板、旧稿和实际接口约束照留。白模、灰度控制视频与仅借摄影先核[职责与时长](references/delivery.md#参考交接)。
 - 建稿先看格式。明确镜数用 `--count` 数单行镜头标题，一镜也用“镜头1：”起笔。指定无镜号格式时保留原样，把镜数和时窗记入 `--goal` 逐项人工核，不设依赖标题的 `--count`、`--timeline`。已设约束不擅自撤。
 - 补述关系用 `--topic "后景的人听懂了但不露"`。核返回的正文。漏了误会，单查 `scripts/read.py 先看错`。学招、两路争先、信号改变行动，可按需换成“现学现用”“追逃路线”“提醒起效”。其他漏处换说法查。
 - 按页尾续取，核镜号和条数。缺页用 `--page-bytes 6000` 重取。同轮原文完整可见才用 `--seen`。换人、压缩后用 `scripts/video.py show 版本名`。
